@@ -21,7 +21,7 @@ export default function Loading({ className = "" }: { className?: string }) {
         <span
           className="font-pixel text-3xl tracking-wide text-black dark:text-[#e4e4e4]"
         >
-          axosis
+          axosis00x
           <span className="loader-cursor text-(--accent-brand)">_</span>
         </span>
 
