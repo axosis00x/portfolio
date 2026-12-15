@@ -7,7 +7,7 @@ export const PROJECTS: Project[] = [
     id: "1",
     title: "Obsidian Graph Portfolio",
     description:
-      "A minimalist personal portfolio featuring an interactive force-directed graph for navigation, built with Next.jsg.",
+      "A minimalist personal portfolio featuring an interactive force-directed graph for navigation, built with Next.js.",
     tech: ["React", "TypeScript", "2D Graph", "Tailwind"],
     link: "https://subashlamatamang.com.np",
     github: "https://github.com/frgnc-subash/portfolio",
