@@ -28,6 +28,7 @@ import { PROJECTS } from "@/data/projectData";
 import { BLOG_POSTS } from "@/data/blogData";
 import Graph from "@/components/ui/graph";
 import GithubContributions from "@/components/ui/github-contributions";
+import HomeAnalytics from "@/components/ui/home-analytics";
 import { SITE_NAME, SITE_URL, useSeo } from "@/lib/seo";
 
 function PfpImage({
@@ -538,7 +539,7 @@ export default function HomePage() {
       <section className="w-full flex flex-col gap-6 mt-4 sm:mt-6">
         <AboutHighlights />
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-6 items-stretch">
+        <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 sm:gap-4 items-stretch">
           <div className="flex flex-col gap-4">
             <div>
               <div className={glassTitle}>
@@ -563,6 +564,8 @@ export default function HomePage() {
             </div>
           </div>
         </div>
+
+        <HomeAnalytics />
 
         <div className="flex flex-col gap-4">
           <div>

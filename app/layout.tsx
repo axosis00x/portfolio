@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
-import { Roboto_Condensed, Tiny5 } from "next/font/google";
+import { Chakra_Petch, Roboto_Condensed, Tiny5 } from "next/font/google";
 import SiteShell from "@/components/layouts/site-shell";
 import { IntroLoader } from "./loading";
 import "./globals.css";
@@ -15,6 +15,12 @@ const robotoCondensed = Roboto_Condensed({
   subsets: ["latin"],
   weight: ["400", "500", "600", "700"],
   variable: "--font-roboto-condensed",
+});
+
+const chakraPetch = Chakra_Petch({
+  subsets: ["latin"],
+  weight: ["500", "600", "700"],
+  variable: "--font-chakra-petch",
 });
 
 export const metadata: Metadata = {
@@ -42,7 +48,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
     <html
       lang="en"
       suppressHydrationWarning
-      className={`h-full ${pixel.variable} ${robotoCondensed.variable}`}
+      className={`h-full ${pixel.variable} ${robotoCondensed.variable} ${chakraPetch.variable}`}
     >
       <head>
         <script dangerouslySetInnerHTML={{ __html: themeScript }} />
