@@ -10,7 +10,29 @@ const responseOptions = {
   headers: { "Cache-Control": "no-store, max-age=0" },
 };
 
+function missingRedisVariables() {
+  return ["UPSTASH_REDIS_REST_URL", "UPSTASH_REDIS_REST_TOKEN"].filter(
+    (name) => !process.env[name],
+  );
+}
+
+function safeErrorMessage(error: unknown) {
+  if (!(error instanceof Error)) return "Unknown Redis error.";
+
+  return error.message
+    .replace(/https?:\/\/[^\s"'`]+/g, "[Redis URL]")
+    .replace(/(authorization|token|bearer)\s*[:=]?\s*[^\s,;]+/gi, "$1=[redacted]");
+}
+
 export async function GET() {
+  const missing = missingRedisVariables();
+  if (missing.length > 0) {
+    return NextResponse.json(
+      { error: "Redis environment variables are missing.", missing },
+      { ...responseOptions, status: 503 },
+    );
+  }
+
   try {
     const [visits, uniqueVisitors] = await Promise.all([
       redis.get<number>(VISITS_KEY),
@@ -21,15 +43,25 @@ export async function GET() {
       { visits: visits ?? 0, uniqueVisitors },
       responseOptions,
     );
-  } catch {
+  } catch (error) {
+    const detail = safeErrorMessage(error);
+    console.error("[analytics] Redis read failed:", detail);
     return NextResponse.json(
-      { error: "Unable to read analytics." },
+      { error: "Unable to read analytics.", detail },
       { ...responseOptions, status: 503 },
     );
   }
 }
 
 export async function POST() {
+  const missing = missingRedisVariables();
+  if (missing.length > 0) {
+    return NextResponse.json(
+      { error: "Redis environment variables are missing.", missing },
+      { ...responseOptions, status: 503 },
+    );
+  }
+
   try {
     const cookieStore = await cookies();
     let visitorId = cookieStore.get(VISITOR_COOKIE)?.value;
@@ -61,9 +93,11 @@ export async function POST() {
     }
 
     return response;
-  } catch {
+  } catch (error) {
+    const detail = safeErrorMessage(error);
+    console.error("[analytics] Redis write failed:", detail);
     return NextResponse.json(
-      { error: "Unable to record analytics." },
+      { error: "Unable to record analytics.", detail },
       { ...responseOptions, status: 503 },
     );
   }
