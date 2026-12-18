@@ -4,10 +4,12 @@ import Background from "./background";
 import Footer from "./footer";
 import Navbar from "./navbar";
 import Oneko from "./oneko";
+import SiteAnalytics from "@/components/ui/site-analytics";
 
 export default function SiteShell({ children }: { children: React.ReactNode }) {
   return (
     <>
+      <SiteAnalytics />
       <Oneko />
       <div className="min-h-screen flex justify-center w-full">
         <Background />
