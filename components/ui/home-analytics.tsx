@@ -100,7 +100,7 @@ function Metric({
       {value === undefined ? (
         <p className="font-mono text-xl text-gray-400">------</p>
       ) : (
-        <SevenSegmentNumber value={String(value).padStart(6, "0")} />
+        <SevenSegmentNumber value={String(value).padStart(7, "0")} />
       )}
     </div>
   );
