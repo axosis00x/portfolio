@@ -11,7 +11,7 @@ export const PROJECTS: Project[] = [
     tech: ["React", "TypeScript", "2D Graph", "Tailwind"],
     link: "https://subashlamatamang.com.np",
     github: "https://github.com/frgnc-subash/portfolio",
-    image: "/projects/portfolio-prev.png",
+    image: "/projects/portfolio.png",
     isFeatured: true,
   },
   {
@@ -33,7 +33,7 @@ export const PROJECTS: Project[] = [
     tech: ["Nix", "NixOS", "Home Manager"],
     link: "https://github.com/axosis00x/nyxcraft",
     github: "https://github.com/axosis00x/nyxcraft",
-    image: "/projects/nyxcraft-preview.png",
+    image: "/projects/nyxcraft.png",
   },
   {
     id: "4",
