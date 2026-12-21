@@ -3,7 +3,7 @@ import type { NextConfig } from "next";
 const nextConfig: NextConfig = {
   async redirects() {
     return [
-      // One-line installer for nixcraft (github.com/axosis00x/nixcraft):
+      // One-line installer for nyxcraft (github.com/axosis00x/nyxcraft):
       //   curl -fsSL https://subashlamatamang.com.np/install | bash
       // Points at the script on GitHub so the site never needs updating
       // when it changes. Temporary (307) so the target can move later.

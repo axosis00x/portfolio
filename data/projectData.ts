@@ -27,13 +27,13 @@ export const PROJECTS: Project[] = [
   },
   {
     id: "3",
-    title: "Nixcraft",
+    title: "Nyxcraft",
     description:
       "My declarative NixOS configuration and personal development environment.",
     tech: ["Nix", "NixOS", "Home Manager"],
-    link: "https://github.com/frgnc-subash/nixcraft",
-    github: "https://github.com/frgnc-subash/nixcraft",
-    image: "/projects/nixcraft-preview.png",
+    link: "https://github.com/axosis00x/nyxcraft",
+    github: "https://github.com/axosis00x/nyxcraft",
+    image: "/projects/nyxcraft-preview.png",
   },
   {
     id: "4",
