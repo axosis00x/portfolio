@@ -4,7 +4,7 @@ import { useEffect } from "react";
 
 const SITE_URL = "https://subashlamatamang.com.np";
 const SITE_NAME = "Subash Lama Tamang";
-const DEFAULT_IMAGE = `${SITE_URL}/preview.svg`;
+const DEFAULT_IMAGE = `${SITE_URL}/preview.png`;
 
 interface SeoOptions {
   title: string;
