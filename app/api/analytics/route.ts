@@ -5,6 +5,7 @@ import { redis } from "@/lib/redis";
 const VISITS_KEY = "portfolio:analytics:visits";
 const UNIQUE_VISITORS_KEY = "portfolio:analytics:unique-visitors";
 const VISITOR_COOKIE = "portfolio_visitor";
+const CRAWLER_USER_AGENT = /(bot|crawler|spider|headless|preview|fetcher|scanner)/i;
 
 const responseOptions = {
   headers: { "Cache-Control": "no-store, max-age=0" },
@@ -53,7 +54,15 @@ export async function GET() {
   }
 }
 
-export async function POST() {
+export async function POST(request: Request) {
+  const userAgent = request.headers.get("user-agent") ?? "";
+  if (!userAgent || CRAWLER_USER_AGENT.test(userAgent)) {
+    return new Response(null, {
+      status: 204,
+      headers: responseOptions.headers,
+    });
+  }
+
   const missing = missingRedisVariables();
   if (missing.length > 0) {
     return NextResponse.json(
