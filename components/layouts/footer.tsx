@@ -38,7 +38,7 @@ const Footer = () => {
             <FiLinkedin size={20} />
           </a>
           <a
-            href="mailto:info@subashlamatamang.com.np"
+            href="mailto:hi@subashlamatamang.com.np"
             aria-label="Email"
             className={iconClass}
           >
