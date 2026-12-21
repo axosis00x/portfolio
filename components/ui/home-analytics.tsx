@@ -107,6 +107,10 @@ function Metric({
 }
 
 function SevenSegmentNumber({ value }: { value: string }) {
+  const firstSignificantIndex = value.search(/[1-9]/);
+  const actualValueStart =
+    firstSignificantIndex === -1 ? value.length - 1 : firstSignificantIndex;
+
   return (
     <span
       role="img"
@@ -119,7 +123,7 @@ function SevenSegmentNumber({ value }: { value: string }) {
           key={`${index}-${digit}`}
           aria-hidden="true"
           className={
-            digit === "0"
+            digit === "0" && index < actualValueStart
               ? "text-gray-400 dark:text-gray-500"
               : "text-green-700 dark:text-[#39ff14]"
           }

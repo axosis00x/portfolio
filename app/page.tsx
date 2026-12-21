@@ -152,7 +152,7 @@ function Profile() {
             <PfpImage
               size={80}
               className="w-16 h-16 rounded-lg overflow-hidden border border-gray-300 bg-gray-50 p-1 shadow-[2px_2px_0_0_rgba(0,0,0,0.06)] dark:border-[#3a3a3c] dark:bg-[#0a0a0a] dark:shadow-[2px_2px_0_0_rgba(255,255,255,0.04)]"
-              imgClassName="w-full h-full object-cover grayscale group-hover:grayscale-0 transition-all duration-500 ease-in-out"
+              imgClassName="w-full h-full rounded-md object-cover grayscale group-hover:grayscale-0 transition-all duration-500 ease-in-out"
             />
           </div>
 
