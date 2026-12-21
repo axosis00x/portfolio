@@ -219,8 +219,11 @@ const Graph = () => {
         </button>
       </div>
 
-      <p className="pointer-events-none absolute bottom-3 left-3 rounded-md bg-white/80 px-2 py-1 text-[10px] text-gray-500 backdrop-blur-sm dark:bg-[#111113]/80 dark:text-gray-400">
-        Drag to explore · click a node to open
+      <p className="pointer-events-none absolute left-3 top-3 max-w-[calc(100%-7rem)] truncate rounded-md bg-white/85 px-2 py-1 text-[10px] text-gray-500 backdrop-blur-sm dark:bg-[#111113]/85 dark:text-gray-400 sm:bottom-3 sm:top-auto sm:max-w-none">
+        <span className="sm:hidden">Drag · tap node</span>
+        <span className="hidden sm:inline">
+          Drag to explore · click a node to open
+        </span>
       </p>
     </div>
   );
