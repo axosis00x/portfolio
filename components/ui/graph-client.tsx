@@ -1,10 +1,6 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState } from "react";
-import type {
-  MouseEvent as ReactMouseEvent,
-  PointerEvent as ReactPointerEvent,
-} from "react";
 import ForceGraph2D from "react-force-graph-2d";
 import type {
   ForceGraphMethods,
@@ -13,6 +9,7 @@ import type {
   NodeObject,
 } from "react-force-graph-2d";
 import { useRouter } from "next/navigation";
+import { LocateFixed, Minus, Plus } from "lucide-react";
 import { PROJECTS } from "@/data/projectData";
 import { BLOG_POSTS } from "@/data/blogData";
 
@@ -33,7 +30,7 @@ const Graph = () => {
     | ForceGraphMethods<NodeObject<CustomNode>, LinkObject<CustomNode>>
     | undefined
   >(undefined);
-  const pointerStartRef = useRef<{ x: number; y: number } | null>(null);
+  const didInitialFitRef = useRef(false);
   const [dimensions, setDimensions] = useState({ w: 400, h: 260 });
   const [isDark, setIsDark] = useState(false);
   const [hoveredId, setHoveredId] = useState<string | null>(null);
@@ -115,38 +112,6 @@ const Graph = () => {
     text: isDark ? "#e5e7eb" : "#111827",
   };
 
-  const getNodeAtPoint = (clientX: number, clientY: number) => {
-    const graph = graphRef.current;
-    const container = containerRef.current;
-    if (!graph || !container) return null;
-
-    const rect = container.getBoundingClientRect();
-    const graphCoords = graph.screen2GraphCoords(
-      clientX - rect.left,
-      clientY - rect.top,
-    );
-    const zoom = graph.zoom() || 1;
-    let nearestNode: CustomNode | null = null;
-    let nearestDistance = Infinity;
-
-    for (const node of data.nodes as CustomNode[]) {
-      if (!node.path || node.x == null || node.y == null) continue;
-
-      const distance = Math.hypot(
-        graphCoords.x - node.x,
-        graphCoords.y - node.y,
-      );
-      const hitRadius = Math.max((node.val ?? NODE_VAL) * 1.4, 20 / zoom);
-
-      if (distance <= hitRadius && distance < nearestDistance) {
-        nearestNode = node;
-        nearestDistance = distance;
-      }
-    }
-
-    return nearestNode;
-  };
-
   const navigateToNode = (node: CustomNode) => {
     if (!node.path) return;
     if (node.external) {
@@ -156,42 +121,17 @@ const Graph = () => {
     }
   };
 
-  const handlePointerDown = (event: ReactPointerEvent<HTMLDivElement>) => {
-    pointerStartRef.current = { x: event.clientX, y: event.clientY };
+  const zoomBy = (factor: number) => {
+    const graph = graphRef.current;
+    if (!graph) return;
+    graph.zoom(Math.min(6, Math.max(0.25, graph.zoom() * factor)), 180);
   };
 
-  const handleClickCapture = (event: ReactMouseEvent<HTMLDivElement>) => {
-    const start = pointerStartRef.current;
-    const movement = start
-      ? Math.hypot(event.clientX - start.x, event.clientY - start.y)
-      : 0;
-
-    if (movement > 6) return;
-
-    const node = getNodeAtPoint(event.clientX, event.clientY);
-    if (!node?.path) return;
-
-    event.preventDefault();
-    event.stopPropagation();
-    navigateToNode(node);
-  };
-
-  const handleMouseMove = (event: ReactMouseEvent<HTMLDivElement>) => {
-    if (!containerRef.current) return;
-    containerRef.current.style.cursor = getNodeAtPoint(
-      event.clientX,
-      event.clientY,
-    )
-      ? "pointer"
-      : "grab";
-  };
+  const fitGraph = () => graphRef.current?.zoomToFit(350, 28);
 
   return (
     <div
       ref={containerRef}
-      onPointerDown={handlePointerDown}
-      onClickCapture={handleClickCapture}
-      onMouseMove={handleMouseMove}
       className="relative w-full rounded-lg overflow-hidden border border-gray-300 dark:border-[#3a3a3c] bg-white dark:bg-[#0a0a0a] shadow-[3px_3px_0_0_rgba(0,0,0,0.06)] dark:shadow-[3px_3px_0_0_rgba(255,255,255,0.04)] cursor-grab active:cursor-grabbing"
     >
       <ForceGraph2D<CustomNode>
@@ -200,6 +140,7 @@ const Graph = () => {
         height={dimensions.h}
         graphData={data}
         backgroundColor={colors.bg}
+        nodeLabel={() => ""}
         enablePointerInteraction
         enablePanInteraction
         enableZoomInteraction
@@ -241,7 +182,46 @@ const Graph = () => {
             ctx.fillText(node.name, node.x!, node.y! + r + 5 / globalScale);
           }
         }}
+        onEngineStop={() => {
+          if (didInitialFitRef.current) return;
+          didInitialFitRef.current = true;
+          fitGraph();
+        }}
       />
+
+      <div className="absolute bottom-3 right-3 z-10 flex items-center gap-1 rounded-md border border-gray-200 bg-white/90 p-1 shadow-sm backdrop-blur-sm dark:border-[#3a3a3c] dark:bg-[#111113]/90">
+        <button
+          type="button"
+          onClick={() => zoomBy(1.35)}
+          aria-label="Zoom in on navigation map"
+          title="Zoom in"
+          className="rounded p-1.5 text-gray-600 transition-colors hover:bg-gray-100 hover:text-black dark:text-gray-300 dark:hover:bg-[#28282b] dark:hover:text-white"
+        >
+          <Plus size={14} />
+        </button>
+        <button
+          type="button"
+          onClick={() => zoomBy(1 / 1.35)}
+          aria-label="Zoom out on navigation map"
+          title="Zoom out"
+          className="rounded p-1.5 text-gray-600 transition-colors hover:bg-gray-100 hover:text-black dark:text-gray-300 dark:hover:bg-[#28282b] dark:hover:text-white"
+        >
+          <Minus size={14} />
+        </button>
+        <button
+          type="button"
+          onClick={fitGraph}
+          aria-label="Fit navigation map to view"
+          title="Fit graph"
+          className="rounded p-1.5 text-gray-600 transition-colors hover:bg-gray-100 hover:text-black dark:text-gray-300 dark:hover:bg-[#28282b] dark:hover:text-white"
+        >
+          <LocateFixed size={14} />
+        </button>
+      </div>
+
+      <p className="pointer-events-none absolute bottom-3 left-3 rounded-md bg-white/80 px-2 py-1 text-[10px] text-gray-500 backdrop-blur-sm dark:bg-[#111113]/80 dark:text-gray-400">
+        Drag to explore · click a node to open
+      </p>
     </div>
   );
 };
