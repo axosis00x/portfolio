@@ -47,7 +47,7 @@ const Footer = () => {
         </div>
 
         <div className="text-sm text-gray-500 dark:text-[#949494]">
-          &copy; {currentYear} axosis
+          &copy; {currentYear} axosis00x
         </div>
       </div>
     </footer>
