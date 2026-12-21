@@ -2,8 +2,6 @@
 
 import { useRef, useState } from "react";
 import {
-  Mail,
-  Copy,
   Check,
   ArrowRight,
   Send,
@@ -26,7 +24,6 @@ const Contact = () => {
     path: "/contact",
   });
 
-  const [copied, setCopied] = useState(false);
   const [formState, setFormState] = useState({
     name: "",
     email: "",
@@ -38,14 +35,6 @@ const Contact = () => {
   >("idle");
   const [errorMessage, setErrorMessage] = useState("");
   const submissionIdRef = useRef<string | null>(null);
-
-  const email = "info@subashlamatamang.com.np";
-
-  const handleCopy = () => {
-    navigator.clipboard.writeText(email);
-    setCopied(true);
-    setTimeout(() => setCopied(false), 2000);
-  };
 
   const handleSubmit = async (e: React.ChangeEvent) => {
     e.preventDefault();
@@ -99,13 +88,13 @@ const Contact = () => {
       handle: "@axosis00x",
       color: "group-hover:text-black dark:group-hover:text-white",
     },
-    // {
-    //   icon: Linkedin,
-    //   href: "https://linkedin.com/in/subash-lama-tamang",
-    //   label: "LinkedIn",
-    //   handle: "/in/subash-lama-tamang",
-    //   color: "group-hover:text-[#0077b5]",
-    // },
+    {
+      icon: Linkedin,
+      href: "https://www.linkedin.com/in/subash-lama-tamang/",
+      label: "LinkedIn",
+      handle: "/in/subash-lama-tamang",
+      color: "group-hover:text-[#0077b5]",
+    },
     {
       icon: Instagram,
       href: "https://instagram.com/axosis00x",
@@ -129,50 +118,9 @@ const Contact = () => {
       </div>
 
       <div className="flex flex-col gap-10 px-4 sm:px-0">
-        <section className="group relative overflow-hidden rounded-lg border border-gray-300 bg-white p-5 shadow-[3px_3px_0_0_rgba(0,0,0,0.06)] dark:shadow-[3px_3px_0_0_rgba(255,255,255,0.04)] transition-colors duration-300 hover:border-gray-400 dark:border-[#3a3a3c] dark:bg-[#0a0a0a] dark:hover:border-gray-600">
-          <div className="relative flex items-start justify-between gap-4">
-            <div className="flex min-w-0 items-center gap-4">
-              <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-md border border-gray-300 bg-gray-50 text-gray-700 dark:border-[#3a3a3c] dark:bg-[#1e1e1e] dark:text-gray-200">
-                <Mail size={19} />
-              </div>
-              <div className="min-w-0">
-                <p className="mb-1 text-xs font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">
-                  Mail me at
-                </p>
-                <a
-                  href={`mailto:${email}`}
-                  className="block break-all text-sm font-medium text-black transition-colors hover:text-blue-600 dark:text-[#e4e4e4] dark:hover:text-blue-400 sm:text-base"
-                >
-                  {email}
-                </a>
-              </div>
-            </div>
-            <button
-              onClick={handleCopy}
-              aria-label="Copy email address"
-              className="flex h-10 w-10 shrink-0 items-center justify-center rounded-md border border-gray-300 bg-gray-50 text-gray-600 transition-all hover:border-black hover:bg-black hover:text-white dark:border-[#3a3a3c] dark:bg-[#1e1e1e] dark:text-gray-300 dark:hover:border-[#e4e4e4] dark:hover:bg-[#e4e4e4] dark:hover:text-black"
-            >
-              {copied ? <Check size={17} /> : <Copy size={17} />}
-            </button>
-          </div>
-          <div className="relative mt-5 flex flex-wrap items-center justify-between gap-3 border-t border-gray-200 pt-4 text-xs dark:border-[#3a3a3c]">
-            <span className="text-gray-500 dark:text-gray-400">
-              {copied
-                ? "Email copied to clipboard"
-                : "Might take at least 1–2 business days"}
-            </span>
-            <a
-              href={`mailto:${email}`}
-              className="inline-flex items-center gap-1 font-medium text-gray-700 transition-colors hover:text-black dark:text-gray-300 dark:hover:text-white"
-            >
-              Open mail client <ArrowUpRight size={13} />
-            </a>
-          </div>
-        </section>
-
         <div>
           <h3 className="text-xs font-semibold uppercase tracking-wider text-gray-400 dark:text-gray-500 mb-4 pl-1">
-            Social Platforms
+            Socials
           </h3>
           <div className="grid grid-cols-1 gap-3">
             {SOCIALS.map(({ icon: Icon, href, label, handle, color }) => (
