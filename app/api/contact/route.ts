@@ -136,48 +136,36 @@ export async function POST(request: Request) {
     .slice(0, MAX_NAME_LENGTH);
   const siteUrl = "https://subashlamatamang.com.np";
 
-  const emailShell = (content: string) => `
+  const ownerEmailHtml = `
     <!doctype html>
     <html lang="en">
-      <body style="margin:0;padding:0;background:#f5f5f5;color:#171717;font-family:Arial,Helvetica,sans-serif;">
-        <div style="max-width:640px;margin:0 auto;padding:32px 16px;">
-          ${content}
-          <p style="margin:20px 0 0;color:#737373;font-size:12px;line-height:18px;text-align:center;">Sent from the contact form on <a href="${siteUrl}" style="color:#525252;">subashlamatamang.com.np</a></p>
+      <body style="margin:0;padding:24px;background:#ffffff;color:#171717;font-family:Arial,Helvetica,sans-serif;font-size:14px;line-height:22px;">
+        <div style="max-width:560px;">
+          <p>New enquiry</p>
+          <p>A visitor sent you a message. ${safeName} would like to hear from you.</p>
+          <p>Name: ${safeName}<br />Email: ${safeEmail}</p>
+          <p style="margin-bottom:4px;">Message</p>
+          <p style="margin-top:0;color:#525252;">${safeMessage}</p>
+          <p style="color:#737373;font-size:12px;">Sent from the contact form on <a href="${siteUrl}" style="color:#525252;">subashlamatamang.com.np</a></p>
         </div>
       </body>
     </html>`;
 
-  const ownerEmailHtml = emailShell(`
-    <div style="overflow:hidden;background:#ffffff;border:1px solid #e5e5e5;border-radius:16px;">
-      <div style="padding:24px 28px;background:#171717;color:#ffffff;">
-        <p style="margin:0 0 6px;font-size:12px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:#bdbdbd;">New enquiry</p>
-        <h1 style="margin:0;font-size:25px;line-height:32px;">A visitor sent you a message</h1>
-      </div>
-      <div style="padding:28px;">
-        <p style="margin:0 0 20px;font-size:16px;line-height:24px;"><strong style="color:#171717;">${safeName}</strong> would like to hear from you.</p>
-        <table role="presentation" style="width:100%;border-collapse:collapse;margin:0 0 22px;font-size:14px;line-height:20px;">
-          <tr><td style="width:76px;padding:10px 0;border-top:1px solid #e5e5e5;color:#737373;">Name</td><td style="padding:10px 0;border-top:1px solid #e5e5e5;color:#171717;font-weight:600;">${safeName}</td></tr>
-          <tr><td style="width:76px;padding:10px 0;border-top:1px solid #e5e5e5;color:#737373;">Email</td><td style="padding:10px 0;border-top:1px solid #e5e5e5;color:#171717;font-weight:600;">${safeEmail}</td></tr>
-        </table>
-        <p style="margin:0 0 8px;font-size:12px;font-weight:700;letter-spacing:1.2px;text-transform:uppercase;color:#737373;">Message</p>
-        <div style="padding:16px 18px;border-left:3px solid #171717;background:#f5f5f5;border-radius:0 8px 8px 0;font-size:15px;line-height:24px;">${safeMessage}</div>
-        <p style="margin:24px 0 0;color:#525252;font-size:14px;line-height:20px;">Use your email client’s Reply action to respond directly to ${safeName}.</p>
-      </div>
-    </div>`);
-
-  const autoReplyHtml = emailShell(`
-    <div style="overflow:hidden;background:#ffffff;border:1px solid #e5e5e5;border-radius:16px;">
-      <div style="padding:24px 28px;background:#171717;color:#ffffff;">
-        <p style="margin:0 0 6px;font-size:12px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:#bdbdbd;">Message received</p>
-        <h1 style="margin:0;font-size:25px;line-height:32px;">Thanks for getting in touch, ${safeName}.</h1>
-      </div>
-      <div style="padding:28px;font-size:16px;line-height:25px;">
-        <p style="margin:0 0 16px;">I’ve received your message and will reply within 1–2 business days.</p>
-        <p style="margin:0 0 8px;font-size:12px;font-weight:700;letter-spacing:1.2px;text-transform:uppercase;color:#737373;">Your message</p>
-        <div style="padding:16px 18px;border-left:3px solid #171717;background:#f5f5f5;border-radius:0 8px 8px 0;">${safeMessage}</div>
-        <p style="margin:24px 0 0;">Best regards,<br /><strong>Subash Lama Tamang</strong></p>
-      </div>
-    </div>`);
+  const autoReplyHtml = `
+    <!doctype html>
+    <html lang="en">
+      <body style="margin:0;padding:24px;background:#ffffff;color:#171717;font-family:Arial,Helvetica,sans-serif;font-size:14px;line-height:22px;">
+        <div style="max-width:560px;">
+          <p>Message received</p>
+          <p>Thanks for getting in touch, ${safeName}.</p>
+          <p>I’ve received your message and will reply within 1–2 business days.</p>
+          <p style="margin-bottom:4px;">Your message</p>
+          <p style="margin-top:0;color:#525252;">${safeMessage}</p>
+          <p>Best regards,<br />Subash Lama Tamang</p>
+          <p style="color:#737373;font-size:12px;">Sent from the contact form on <a href="${siteUrl}" style="color:#525252;">subashlamatamang.com.np</a></p>
+        </div>
+      </body>
+    </html>`;
 
   try {
     const { error } = await resend.emails.send(
@@ -201,8 +189,6 @@ export async function POST(request: Request) {
     );
   }
 
-  // This is intentionally best-effort: a failed acknowledgement must not hide a
-  // successfully delivered contact message from the visitor.
   if (process.env.SEND_AUTO_REPLY !== "false") {
     const { error } = await resend.emails.send(
       {
