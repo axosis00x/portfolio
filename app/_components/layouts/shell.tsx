@@ -4,7 +4,7 @@ import Background from "./background";
 import Footer from "./footer";
 import Navbar from "./navbar";
 import Oneko from "./oneko";
-import SiteAnalytics from "@/components/ui/site-analytics";
+import SiteAnalytics from "@/app/_components/ui/site-analytics";
 
 export default function SiteShell({ children }: { children: React.ReactNode }) {
   return (

@@ -14,21 +14,20 @@ import {
   Sparkles,
 } from "lucide-react";
 import {
-  SiCss,
+  SiExpress,
   SiFigma,
+  SiGo,
   SiGithub,
-  SiHtml5,
-  SiJavascript,
+  SiNixos,
   SiNextdotjs,
-  SiPrisma,
+  SiPostgresql,
   SiReact,
-  SiTailwindcss,
 } from "react-icons/si";
 import { PROJECTS } from "@/data/projectData";
 import { BLOG_POSTS } from "@/data/blogData";
-import Graph from "@/components/ui/graph";
-import GithubContributions from "@/components/ui/github-contributions";
-import HomeAnalytics from "@/components/ui/home-analytics";
+import Graph from "@/app/_components/ui/graph";
+import GithubContributions from "@/app/_components/ui/github-contributions";
+import HomeAnalytics from "@/app/_components/ui/home-analytics";
 import { SITE_NAME, SITE_URL, useSeo } from "@/lib/seo";
 
 function PfpImage({
@@ -354,24 +353,24 @@ function RecentCards() {
 
 function TechPills() {
   const tools = [
-    { name: "HTML5", icon: <SiHtml5 size={14} />, color: "#E34F26" },
-    { name: "CSS3", icon: <SiCss size={14} />, color: "#1572B6" },
-    { name: "JavaScript", icon: <SiJavascript size={14} />, color: "#F7DF1E" },
-    { name: "React", icon: <SiReact size={14} />, color: "#61DAFB" },
-    { name: "Tailwind", icon: <SiTailwindcss size={14} />, color: "#06B6D4" },
-    { name: "Figma", icon: <SiFigma size={14} />, color: "#F24E1E" },
     {
       name: "Next.js",
       icon: <SiNextdotjs size={14} />,
       color: "#111827",
       darkColor: "#f5f5f5",
     },
+    { name: "React", icon: <SiReact size={14} />, color: "#61DAFB" },
     {
-      name: "Prisma",
-      icon: <SiPrisma size={14} />,
-      color: "#4C6F8F",
-      darkColor: "#8FB7D6",
+      name: "Express",
+      icon: <SiExpress size={14} />,
+      color: "#111827",
+      darkColor: "#f5f5f5",
     },
+    { name: "Gin", icon: <SiGo size={14} />, color: "#00ADD8" },
+    { name: "Go", icon: <SiGo size={14} />, color: "#00ADD8" },
+    { name: "Nix", icon: <SiNixos size={14} />, color: "#5277C3" },
+    { name: "PostgreSQL", icon: <SiPostgresql size={14} />, color: "#4169E1" },
+    { name: "Figma", icon: <SiFigma size={14} />, color: "#F24E1E" },
   ];
 
   return (

@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
 import { Chakra_Petch, Roboto_Condensed, Tiny5 } from "next/font/google";
-import SiteShell from "@/components/layouts/site-shell";
+import SiteShell from "@/app/_components/layouts/shell";
 import { IntroLoader } from "./loading";
 import "./globals.css";
 
