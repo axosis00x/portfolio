@@ -5,6 +5,7 @@ import { redis } from "@/lib/redis";
 const VISITS_KEY = "portfolio:analytics:visits";
 const UNIQUE_VISITORS_KEY = "portfolio:analytics:unique-visitors";
 const VISITOR_COOKIE = "portfolio_visitor";
+const SESSION_VISIT_COOKIE = "portfolio_session_visit";
 const CRAWLER_USER_AGENT = /(bot|crawler|spider|headless|preview|fetcher|scanner)/i;
 
 const responseOptions = {
@@ -75,17 +76,18 @@ export async function POST(request: Request) {
     const cookieStore = await cookies();
     let visitorId = cookieStore.get(VISITOR_COOKIE)?.value;
     const isNewVisitor = !visitorId;
+    const isNewSessionVisit = !cookieStore.has(SESSION_VISIT_COOKIE);
 
     if (!visitorId) visitorId = crypto.randomUUID();
 
     const results = await Promise.all([
-      redis.incr(VISITS_KEY),
+      isNewSessionVisit ? redis.incr(VISITS_KEY) : redis.get<number>(VISITS_KEY),
       redis.sadd(UNIQUE_VISITORS_KEY, visitorId),
     ]);
 
     const response = NextResponse.json(
       {
-        visits: results[0],
+        visits: results[0] ?? 0,
         uniqueVisitors: await redis.scard(UNIQUE_VISITORS_KEY),
       },
       responseOptions,
@@ -98,6 +100,15 @@ export async function POST(request: Request) {
         secure: process.env.NODE_ENV === "production",
         path: "/",
         maxAge: 60 * 60 * 24 * 365,
+      });
+    }
+
+    if (isNewSessionVisit) {
+      response.cookies.set(SESSION_VISIT_COOKIE, "1", {
+        httpOnly: true,
+        sameSite: "lax",
+        secure: process.env.NODE_ENV === "production",
+        path: "/",
       });
     }
 
