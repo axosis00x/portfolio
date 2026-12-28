@@ -22,6 +22,7 @@ import {
   SiNextdotjs,
   SiPostgresql,
   SiReact,
+  SiTypescript,
 } from "react-icons/si";
 import { PROJECTS } from "@/data/projectData";
 import { BLOG_POSTS } from "@/data/blogData";
@@ -366,7 +367,7 @@ function TechPills() {
       color: "#111827",
       darkColor: "#f5f5f5",
     },
-    { name: "Gin", icon: <SiGo size={14} />, color: "#00ADD8" },
+    { name: "TypeScript", icon: <SiTypescript size={14} />, color: "#3178C6" },
     { name: "Go", icon: <SiGo size={14} />, color: "#00ADD8" },
     { name: "Nix", icon: <SiNixos size={14} />, color: "#5277C3" },
     { name: "PostgreSQL", icon: <SiPostgresql size={14} />, color: "#4169E1" },
