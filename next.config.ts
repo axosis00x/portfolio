@@ -1,12 +1,22 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
+  async headers() {
+    const imagePaths = ["/:image(.*\\.(?:png|jpe?g|webp|gif|svg|ico))"];
+
+    return imagePaths.map((source) => ({
+      source,
+      headers: [
+        {
+          key: "Cache-Control",
+          value: "public, max-age=86400, stale-while-revalidate=604800",
+        },
+      ],
+    }));
+  },
   async redirects() {
     return [
-      // One-line installer for nyxcraft (github.com/axosis00x/nyxcraft):
-      //   curl -fsSL https://subashlamatamang.com.np/install | bash
-      // Points at the script on GitHub so the site never needs updating
-      // when it changes. Temporary (307) so the target can move later.
+
       {
         source: "/install",
         destination:
