@@ -20,7 +20,7 @@ const Footer = () => {
             <FiGithub size={20} />
           </a>
           <a
-            href="https://instagram.com/frgnc.subash"
+            href="https://instagram.com/axosis00x"
             target="_blank"
             rel="noopener noreferrer"
             aria-label="Instagram"
