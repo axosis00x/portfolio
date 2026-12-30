@@ -89,7 +89,7 @@ export async function POST(request: Request) {
   const website = cleanField(body.website, 200);
   const submissionId = cleanField(body.submissionId, 128);
 
-  // A filled hidden field indicates a bot. Return success so it cannot tune retries.
+  // honeypot: fake a success so bots can't tune their retries
   if (website) return Response.json({ success: true });
 
   if (!name || !email || !message) {

@@ -2,6 +2,8 @@
 
 import { useCallback, useEffect, useState } from "react";
 import { Eye, RefreshCw } from "lucide-react";
+import RollingText from "@/components/shared/rolling-text";
+import SectionLabel from "@/components/shared/section-label";
 
 interface Analytics {
   visits: number;
@@ -50,10 +52,7 @@ export default function HomeAnalytics() {
   return (
     <section className="flex w-full flex-col gap-4">
       <div className="flex items-center justify-between">
-        <h2 className="inline-flex items-center gap-1.5 rounded-md bg-gray-50/80 px-2.5 py-1 text-xs font-semibold text-black backdrop-blur-md dark:bg-[#1e1e1e]/60 dark:text-[#e4e4e4]">
-          <Eye size={12} />
-          Site Activity
-        </h2>
+        <SectionLabel icon={<Eye size={12} />}>Site Activity</SectionLabel>
         <button
           type="button"
           onClick={() => void refresh()}
@@ -113,24 +112,19 @@ function SevenSegmentNumber({ value }: { value: string }) {
 
   return (
     <span
-      role="img"
-      aria-label={Number(value).toLocaleString()}
       className="flex h-6 items-center font-semibold leading-none tracking-[0.08em]"
       style={{ fontFamily: "var(--font-chakra-petch)" }}
     >
-      {Array.from(value, (digit, index) => (
-        <span
-          key={`${index}-${digit}`}
-          aria-hidden="true"
-          className={
-            digit === "0" && index < actualValueStart
-              ? "text-gray-400 dark:text-gray-500"
-              : "text-green-700 dark:text-[#39ff14]"
-          }
-        >
-          {digit}
-        </span>
-      ))}
+      <RollingText
+        text={value}
+        label={Number(value).toLocaleString()}
+        ticking
+        letterClass={(index) =>
+          index < actualValueStart
+            ? "text-gray-400 dark:text-gray-500"
+            : "text-green-700 dark:text-[#39ff14]"
+        }
+      />
     </span>
   );
 }

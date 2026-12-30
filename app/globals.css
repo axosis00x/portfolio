@@ -10,12 +10,12 @@
 }
 
 :root {
-    --bg-primary: #ffffff;
+    --bg-primary: #f3f4f7;
     --text-primary: #1a1a1a;
     --text-secondary: #6b7280;
     --focus-ring: #2563eb;
     --accent-active: #000000;
-    --accent-brand: #000000;
+    --accent-brand: #6d28d9;
     --selection-bg: #b2ceee;
     --selection-text: #080808;
 }
@@ -44,21 +44,23 @@ body {
     color: var(--selection-text);
 }
 
-/* Tailwind's gray-300/400 values are too faint for small text on white. Keep
-   the dark theme untouched while bringing the light theme to readable contrast. */
+/* openmono is thin and the light page is soft gray, so every gray goes darker.
+   variables rather than utilities, so hover colors still win */
+html:not(.dark) {
+    --color-gray-50: #eef0f4;
+    --color-gray-100: #e4e7ec;
+    --color-gray-200: #dadee6;
+    --color-gray-300: #b6bdc9;
+    --color-gray-400: #566072;
+    --color-gray-500: #4a5363;
+    --color-gray-600: #333c4b;
+    --color-gray-700: #232b38;
+}
 html:not(.dark) .text-gray-300 {
-    color: #6b7280;
-}
-html:not(.dark) .text-gray-400 {
-    color: #4b5563;
-}
-html:not(.dark) .border-gray-100 {
-    border-color: #e5e7eb;
+    color: #7a8495;
 }
 
 @media (hover: hover) {
-    /* The default light-gray hover colors are nearly indistinguishable from a
-     white surface. These overrides make cards and list rows feel interactive. */
     html:not(.dark) .hover\:bg-gray-50:hover {
         background-color: #e9edf2;
     }
@@ -91,8 +93,7 @@ textarea::placeholder {
     outline-offset: 2px;
 }
 
-/* Loader (app/loading.tsx): pixel blocks fill left to right, then the whole
-   screen fades out. Block delays are set inline per block. */
+/* intro-loader.tsx */
 .loader-block {
     opacity: 0.12;
     animation: loader-block-fill 0.12s steps(1, end) forwards;
@@ -127,8 +128,7 @@ textarea::placeholder {
     }
 }
 
-/* Scroll hint arrow and text on the home page: hop between 1px offsets a few times a
-   second so the pixel art shakes without blurring. */
+/* scroll-hint.tsx */
 .doodle-shake {
     animation: doodle-shake 0.64s steps(1, end) infinite;
 }
@@ -142,6 +142,117 @@ textarea::placeholder {
     .doodle-shake {
         animation: none;
     }
+}
+
+/* doodle-arrow.tsx: the delays give each of the four frames a quarter of the cycle */
+.boil-frame {
+    opacity: 0;
+    animation: boil-frame 0.6s steps(1, end) infinite;
+}
+.boil-frame:nth-child(2) { animation-delay: -0.45s; }
+.boil-frame:nth-child(3) { animation-delay: -0.3s; }
+.boil-frame:nth-child(4) { animation-delay: -0.15s; }
+@keyframes boil-frame {
+    0% { opacity: 1; }
+    25%, 100% { opacity: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+    .boil-frame {
+        animation: none;
+    }
+    .boil-frame:first-child {
+        opacity: 1;
+    }
+}
+
+/* rolling-text.tsx */
+.reel {
+    position: relative;
+    display: inline-block;
+    clip-path: inset(0 -0.1em);
+}
+.reel-strip {
+    position: absolute;
+    top: 0;
+    left: 50%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    width: 2em;
+    margin-left: -1em;
+}
+
+/* commit-eater.tsx: --peek is the way out from behind the card */
+.peek {
+    --peek: 0 -5px;
+    animation: peek 5s steps(2, end) infinite;
+}
+.peek:hover { translate: 0 -10px; animation: none; }
+.peek.is-away { translate: 0 34px; animation: none; }
+@media (min-width: 760px) {
+    .peek { --peek: 5px 0; }
+    .peek:hover { translate: 10px 0; }
+    .peek.is-away { translate: -34px 0; }
+}
+@keyframes peek {
+    0%, 70%, 100% { translate: 0 0; }
+    76%, 92% { translate: var(--peek); }
+}
+.is-eaten {
+    scale: 0 !important;
+}
+
+.hint-letter { display: inline-block; white-space: pre; }
+.hint:hover .hint-letter {
+    animation: hint-hop 0.9s steps(3, end) calc(var(--i) * 0.05s) infinite;
+}
+.hint:hover svg { translate: 0 0.25em; }
+@keyframes hint-hop {
+    0%, 50%, 100% { translate: 0 0; }
+    25% { translate: 0 -0.25em; }
+}
+@media (prefers-reduced-motion: reduce) {
+    .peek, .hint:hover .hint-letter { animation: none; }
+}
+
+/* projects-page.tsx */
+@media (hover: hover) {
+    .project-shot {
+        filter: grayscale(1);
+        transition: filter 0.4s ease, object-position 2.5s ease-in-out;
+    }
+    .group:hover .project-shot,
+    .group:focus-within .project-shot {
+        filter: none;
+        object-position: bottom;
+    }
+}
+
+/* hammer.tsx */
+@media (hover: hover) {
+    .holding-hammer, .holding-hammer * { cursor: none !important; }
+}
+[data-broken] img { visibility: hidden; }
+
+/* lamp-cord.tsx */
+.torch {
+    background: radial-gradient(
+        circle 230px at var(--torch-x, 50vw) var(--torch-y, 40vh),
+        transparent 0 55%,
+        rgb(4 4 8 / 0.96) 100%
+    );
+}
+
+/* reading-snail.tsx: --progress runs from 0 to 1 with the page */
+.snail-body { transform: translateX(calc(var(--progress, 0) * (100vw - 48px))); }
+.snail-trail { width: calc(var(--progress, 0) * (100vw - 48px)); }
+.snail[data-back="true"] .snail-art { scale: -1 1; }
+
+.leader {
+    flex: 1;
+    min-width: 1rem;
+    height: 2px;
+    background: radial-gradient(circle, currentColor 1px, transparent 1.2px) 0 0 / 7px 2px repeat-x;
 }
 
 .contributions-mask {
@@ -162,9 +273,8 @@ textarea::placeholder {
     scrollbar-width: thin;
 }
 
-/* Theme toggle: swww-style circular reveal from the toggle button. Origin and
-   radius are set as custom properties by theme-toggle.tsx. Per-element color
-   transitions are disabled meanwhile so the snapshots are crisp. */
+/* theme-toggle.tsx sets the --reveal-* properties. other transitions are disabled
+   meanwhile so the snapshots are crisp */
 html.theme-transitioning::view-transition-group(root) {
     animation-duration: 450ms;
 }

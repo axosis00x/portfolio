@@ -6,7 +6,6 @@ export interface Project {
   link: string;
   github?: string;
   sourceDisabled?: boolean;
-  /** A static image from the public directory, e.g. "/projects/portfolio.png". */
   image?: string;
   isFeatured?: boolean;
   stars?: number;
@@ -19,5 +18,9 @@ export interface BlogPost {
   content: string;
   date: string;
   slug: string;
+  // ids from projectData; linked in the navigation graph
+  relatedProjects?: string[];
+  // only shown with the lights off
+  secret?: string;
   isFeatured?: boolean;
 }

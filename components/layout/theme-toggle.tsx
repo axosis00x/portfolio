@@ -27,7 +27,6 @@ const Theme = () => {
     }
   };
 
-  // swww-style "grow" transition: the new theme expands as a circle from the toggle.
   const toggleTheme = (e: React.MouseEvent<HTMLButtonElement>) => {
     const nextTheme = theme === "dark" ? "light" : "dark";
     const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -45,8 +44,7 @@ const Theme = () => {
       Math.max(y, window.innerHeight - y),
     );
 
-    // The reveal itself is a CSS animation (globals.css) so the very first frame
-    // is already clipped; starting it from JS after `ready` flashes a full frame.
+    // the reveal runs in css; starting it from js after `ready` flashes a full frame
     const root = document.documentElement;
     root.style.setProperty("--reveal-x", `${x}px`);
     root.style.setProperty("--reveal-y", `${y}px`);

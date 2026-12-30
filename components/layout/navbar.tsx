@@ -5,7 +5,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Menu, X } from "lucide-react";
-import ThemeToggle from "./theme";
+import ThemeToggle from "./theme-toggle";
 
 const navLinks = [
   { href: "/projects", label: "projects" },

@@ -2,8 +2,9 @@ import type { Metadata } from "next";
 import type { ReactNode } from "react";
 import { Chakra_Petch, Tiny5 } from "next/font/google";
 import localFont from "next/font/local";
-import SiteShell from "@/app/_components/layouts/shell";
-import { IntroLoader } from "./loading";
+import { SITE_URL } from "@/lib/seo";
+import SiteShell from "@/components/layout/site-shell";
+import { IntroLoader } from "@/components/layout/intro-loader";
 import "./globals.css";
 
 const pixel = Tiny5({
@@ -15,22 +16,22 @@ const pixel = Tiny5({
 const openMono = localFont({
   src: [
     {
-      path: "./fonts/openmono-kinky-latin-400-normal.woff2",
+      path: "../assets/fonts/openmono-kinky-latin-400-normal.woff2",
       weight: "400",
       style: "normal",
     },
     {
-      path: "./fonts/openmono-kinky-latin-500-normal.woff2",
+      path: "../assets/fonts/openmono-kinky-latin-500-normal.woff2",
       weight: "500",
       style: "normal",
     },
     {
-      path: "./fonts/openmono-kinky-latin-600-normal.woff2",
+      path: "../assets/fonts/openmono-kinky-latin-600-normal.woff2",
       weight: "600",
       style: "normal",
     },
     {
-      path: "./fonts/openmono-kinky-latin-700-normal.woff2",
+      path: "../assets/fonts/openmono-kinky-latin-700-normal.woff2",
       weight: "700",
       style: "normal",
     },
@@ -47,6 +48,7 @@ const chakraPetch = Chakra_Petch({
 });
 
 export const metadata: Metadata = {
+  metadataBase: new URL(SITE_URL),
   title: "Subash Lama Tamang | Full-Stack Developer",
   description:
     "Portfolio of Subash Lama Tamang, a full-stack developer and UI/UX designer.",

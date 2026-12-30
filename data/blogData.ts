@@ -3,11 +3,11 @@ import type { BlogPost } from "@/types";
 export type { BlogPost };
 
 const calloutClass =
-  "not-prose my-6 rounded-lg border border-gray-300 dark:border-[#3a3a3c] bg-white dark:bg-[#0a0a0a] shadow-[3px_3px_0_0_rgba(0,0,0,0.06)] dark:shadow-[3px_3px_0_0_rgba(255,255,255,0.04)] p-4 sm:p-5";
+  "not-prose my-10 border-y border-dashed border-gray-300 dark:border-[#3a3a3c] py-5";
 const calloutLabelClass =
-  "inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-gray-50/80 dark:bg-[#1e1e1e]/60 text-xs font-semibold text-black dark:text-[#e4e4e4] mb-3";
+  "font-pixel text-lg leading-none text-black dark:text-[#e4e4e4] mb-3";
 const calloutTextClass =
-  "text-sm text-gray-600 dark:text-gray-400 leading-relaxed m-0";
+  "text-sm text-gray-700 dark:text-gray-300 leading-relaxed m-0";
 
 export const BLOG_POSTS: BlogPost[] = [
   {
@@ -17,6 +17,8 @@ export const BLOG_POSTS: BlogPost[] = [
       "This site has been rebuilt three times. Here is what each version taught me, from a single HTML file to the Next.js app you are reading right now.",
     date: "Aug 20, 2026",
     slug: "/blogs/from-html-to-nextjs",
+    secret: "html, then again, then again",
+    relatedProjects: ["1"],
     isFeatured: false,
     content: `
       <p>This website has been rebuilt three times. Every version taught me something different about web development, and looking back, I can see my own growth as a developer just by comparing the old code to what runs today.</p>
@@ -57,6 +59,8 @@ export const BLOG_POSTS: BlogPost[] = [
       "I left Windows for Fedora, then Arch, then NixOS. Each switch happened for a real reason, including one I did not see coming.",
     date: "Jul 14, 2026",
     slug: "/blogs/windows-to-nixos",
+    secret: "windows > fedora > arch > nixos",
+    relatedProjects: ["3"],
     isFeatured: true,
     content: `
       <p>I switched away from Windows a while back, and since then I have hopped between three Linux distributions. Each one solved a problem the last one had, and each one taught me something new about how Linux actually works.</p>
@@ -96,6 +100,8 @@ export const BLOG_POSTS: BlogPost[] = [
       "The Navigation Map on my homepage is a real force directed graph, not a static image. Here is how I built it and what broke along the way.",
     date: "Jun 02, 2026",
     slug: "/blogs/building-the-navigation-graph",
+    secret: "blame obsidian for this one",
+    relatedProjects: ["1"],
     isFeatured: false,
     content: `
       <p>If you scroll down on my homepage, you will find a small interactive graph connecting this site's pages, projects and blog posts. It is not a static illustration. It is a live force simulation you can drag, zoom and click through to actually navigate the site.</p>
