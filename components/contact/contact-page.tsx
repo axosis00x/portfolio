@@ -107,8 +107,8 @@ const Contact = () => {
           <RollingText text="Let's Connect" />
         </h1>
         <p className="font-mono text-gray-600 dark:text-gray-400 leading-relaxed text-sm">
-          Whether you have a project in mind, a question about my work, or just
-          want to say hi — I&apos;m always ready to chat.
+          got a project in mind, a question about my work, or just wanna yap?
+          slide in, my inbox is always open.
         </p>
       </div>
 

@@ -17,7 +17,7 @@ export default function ProjectsPage() {
         <RollingText text="Projects" />
       </h1>
       <p className="text-sm leading-relaxed text-gray-600 dark:text-gray-400">
-        A collection of tools, applications, and experiments I&apos;ve built.
+        stuff i built, shipped, and only broke a few times.
       </p>
 
       <ul ref={listRef} className="mt-16 flex flex-col gap-14">

@@ -7,7 +7,7 @@ export const PROJECTS: Project[] = [
     id: "1",
     title: "My portfolio",
     description:
-      "A minimalist personal portfolio featuring an interactive force-directed graph for navigation, built with Next.js.",
+      "The site you're on right now. Built around a graph you can drag, with a few things hidden for the curious.",
     tech: ["React", "TypeScript", "2D Graph", "Tailwind"],
     link: "https://subashlamatamang.com.np",
     github: "https://github.com/axosis00x/portfolio",
@@ -18,7 +18,7 @@ export const PROJECTS: Project[] = [
     id: "2",
     title: "Altigo Himalayan Treks",
     description:
-      "A commercial e-commerce website promoting & featuring tourism in Nepal",
+      "A website for a trekking company in Nepal, made to get people off the couch and into the Himalayas.",
     tech: ["NextJs", "TypeScript", "React"],
     link: "https://altigohimalayantreks.com",
     github: "https://github.com/axosis00x/altigo-himalayan-treks",
@@ -29,7 +29,7 @@ export const PROJECTS: Project[] = [
     id: "3",
     title: "Nyxcraft",
     description:
-      "My declarative NixOS configuration and personal development environment.",
+      "My whole NixOS setup as code. If something breaks, I roll back and carry on.",
     tech: ["Nix", "NixOS", "Home Manager"],
     link: "https://github.com/axosis00x/nyxcraft",
     github: "https://github.com/axosis00x/nyxcraft",
@@ -39,7 +39,7 @@ export const PROJECTS: Project[] = [
     id: "4",
     title: "Architectfolio",
     description:
-      "A minimal and slick portfolio designed for my Architect Brother.",
+      "A minimal portfolio for my architect brother. He designs buildings, so the bar was high.",
     tech: ["React", "Typescript", "Minimal"],
     link: "https://sajan-lama.vercel.app",
     github: "https://github.com/axosis00x",
