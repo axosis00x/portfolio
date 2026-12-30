@@ -529,14 +529,14 @@ export default function HomePage() {
 
   return (
     <div className="max-w-2xl mx-auto py-8 sm:py-12">
-      <section className="w-full flex flex-col pt-4 sm:pt-6 min-h-[calc(100vh-260px)] sm:min-h-[calc(100vh-160px)]">
+      <section className="w-full flex flex-col pt-4 sm:pt-6 lg:min-h-[calc(100vh-160px)]">
         <Profile />
         <div className="mt-16 sm:mt-24">
           <ScrollHint />
         </div>
       </section>
 
-      <section className="w-full flex flex-col gap-6 mt-4 sm:mt-6">
+      <section className="w-full flex flex-col gap-6 mt-14 sm:mt-20 lg:mt-6">
         <AboutHighlights />
 
         <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 sm:gap-4 items-stretch">
