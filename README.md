@@ -4,4 +4,4 @@ My personal portfolio, blogs and projects built on Next.js.
 
 **Live:** [subashlamatamang.com.np](https://subashlamatamang.com.np)
 
-![Portfolio preview](public/projects/portfolio.png)
+![Portfolio preview](public/projects/portfolio.webp)

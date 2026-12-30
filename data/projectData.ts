@@ -5,13 +5,13 @@ export type { Project };
 export const PROJECTS: Project[] = [
   {
     id: "1",
-    title: "Obsidian Graph Portfolio",
+    title: "My portfolio",
     description:
       "A minimalist personal portfolio featuring an interactive force-directed graph for navigation, built with Next.js.",
     tech: ["React", "TypeScript", "2D Graph", "Tailwind"],
     link: "https://subashlamatamang.com.np",
-    github: "https://github.com/frgnc-subash/portfolio",
-    image: "/projects/portfolio.png",
+    github: "https://github.com/axosis00x/portfolio",
+    image: "/projects/portfolio.webp",
     isFeatured: true,
   },
   {
@@ -21,8 +21,8 @@ export const PROJECTS: Project[] = [
       "A commercial e-commerce website promoting & featuring tourism in Nepal",
     tech: ["NextJs", "TypeScript", "React"],
     link: "https://altigohimalayantreks.com",
-    github: "https://github.com/frgnc-subash/altigo-himalayan-treks",
-    image: "/projects/altigohimalayantreks.png",
+    github: "https://github.com/axosis00x/altigo-himalayan-treks",
+    image: "/projects/altigohimalayantreks.webp",
     isFeatured: true,
   },
   {
@@ -42,7 +42,7 @@ export const PROJECTS: Project[] = [
       "A minimal and slick portfolio designed for my Architect Brother.",
     tech: ["React", "Typescript", "Minimal"],
     link: "https://sajan-lama.vercel.app",
-    github: "https://github.com/frgnc-subash",
+    github: "https://github.com/axosis00x",
     sourceDisabled: true,
     image: "/projects/architectfolio.png",
     stars: 1,
