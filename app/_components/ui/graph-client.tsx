@@ -175,7 +175,8 @@ const Graph = () => {
 
           if (showLabel) {
             const fontSize = 12 / globalScale;
-            ctx.font = `500 ${fontSize}px Inter, sans-serif`;
+            const { fontFamily } = getComputedStyle(ctx.canvas);
+            ctx.font = `500 ${fontSize}px ${fontFamily}`;
             ctx.textAlign = "center";
             ctx.textBaseline = "middle";
             ctx.fillStyle = colors.text;

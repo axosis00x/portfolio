@@ -4,7 +4,8 @@
 @custom-variant dark (&:where(.dark, .dark *));
 
 @theme {
-    --font-mono: var(--font-roboto-condensed), Arial Narrow, sans-serif;
+    --font-sans: var(--font-openmono);
+    --font-mono: var(--font-openmono);
     --font-pixel: var(--font-tiny5), monospace;
 }
 
