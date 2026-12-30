@@ -58,10 +58,10 @@ const Blog = () => {
                 </span>
               </div>
 
-              <h2 className="text-lg sm:text-xl font-bold text-black dark:text-[#e4e4e4] mb-2 truncate group-hover:underline decoration-1 underline-offset-4">
+              <h2 className="text-lg sm:text-xl font-bold text-black dark:text-[#e4e4e4] mb-2 line-clamp-2 group-hover:underline decoration-1 underline-offset-4">
                 {featuredPost.title}
               </h2>
-              <p className="font-mono text-sm sm:text-base text-gray-600 dark:text-gray-400 leading-relaxed mb-4 line-clamp-2">
+              <p className="font-mono text-sm text-gray-600 dark:text-gray-400 leading-relaxed mb-4 line-clamp-2">
                 {featuredPost.excerpt}
               </p>
 
@@ -106,7 +106,7 @@ const Blog = () => {
                       </h2>
                       <ArrowUpRight
                         size={14}
-                        className="text-gray-300 dark:text-gray-600 group-hover:text-black dark:group-hover:text-white group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-all duration-300"
+                        className="shrink-0 ml-3 text-gray-300 dark:text-gray-600 group-hover:text-black dark:group-hover:text-white group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-all duration-300"
                       />
                     </div>
                     <p className="font-mono text-sm text-gray-500 dark:text-gray-400 line-clamp-2">

@@ -111,7 +111,7 @@ const Contact = () => {
           Let&apos;s Connect{" "}
           <Sparkles size={20} className="text-yellow-500 animate-pulse" />
         </h1>
-        <p className="font-mono text-gray-600 dark:text-gray-400 leading-relaxed text-sm sm:text-base">
+        <p className="font-mono text-gray-600 dark:text-gray-400 leading-relaxed text-sm">
           Whether you have a project in mind, a question about my work, or just
           want to say hi — I&apos;m always ready to chat.
         </p>
@@ -171,7 +171,7 @@ const Contact = () => {
                   setErrorMessage("");
                   setFormState({ ...formState, name: e.target.value });
                 }}
-                className="w-full px-4 py-3 rounded-md bg-white dark:bg-[#0a0a0a] border border-gray-300 dark:border-[#3a3a3c] focus:border-black dark:focus:border-[#e4e4e4] outline-none transition-all text-sm"
+                className="w-full px-4 py-3 rounded-md bg-white dark:bg-[#0a0a0a] border border-gray-300 dark:border-[#3a3a3c] focus:border-black dark:focus:border-[#e4e4e4] outline-none transition-all text-base sm:text-sm"
               />
               <input
                 type="email"
@@ -182,7 +182,7 @@ const Contact = () => {
                   setErrorMessage("");
                   setFormState({ ...formState, email: e.target.value });
                 }}
-                className="w-full px-4 py-3 rounded-md bg-white dark:bg-[#0a0a0a] border border-gray-300 dark:border-[#3a3a3c] focus:border-black dark:focus:border-[#e4e4e4] outline-none transition-all text-sm"
+                className="w-full px-4 py-3 rounded-md bg-white dark:bg-[#0a0a0a] border border-gray-300 dark:border-[#3a3a3c] focus:border-black dark:focus:border-[#e4e4e4] outline-none transition-all text-base sm:text-sm"
               />
             </div>
             <textarea
@@ -194,7 +194,7 @@ const Contact = () => {
                 setErrorMessage("");
                 setFormState({ ...formState, message: e.target.value });
               }}
-              className="w-full px-4 py-3 rounded-md bg-white dark:bg-[#0a0a0a] border border-gray-300 dark:border-[#3a3a3c] focus:border-black dark:focus:border-[#e4e4e4] outline-none transition-all resize-none text-sm"
+              className="w-full px-4 py-3 rounded-md bg-white dark:bg-[#0a0a0a] border border-gray-300 dark:border-[#3a3a3c] focus:border-black dark:focus:border-[#e4e4e4] outline-none transition-all resize-none text-base sm:text-sm"
             />
             <input
               type="text"

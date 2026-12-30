@@ -134,7 +134,7 @@ function Profile() {
   );
 
   const bioParagraph = (
-    <p className="font-mono text-base sm:text-lg font-normal leading-relaxed text-gray-600 dark:text-gray-400 w-full text-left">
+    <p className="font-mono text-sm sm:text-base font-normal leading-relaxed text-gray-600 dark:text-gray-400 w-full text-left">
       I&apos;m Subash and I am from{" "}
       <strong className="font-semibold text-black dark:text-white">
         Kathmandu, Nepal
@@ -275,10 +275,10 @@ function RecentCards() {
               className="group relative z-10 flex items-center justify-between p-2.5 sm:p-3 rounded-lg transition-colors w-full sm:w-fit sm:max-w-full"
             >
               <div className="flex flex-col gap-0.5 min-w-0 w-full">
-                <span className="text-sm font-medium text-gray-700 dark:text-gray-200 group-hover:text-black dark:group-hover:text-white transition-colors truncate">
+                <span className="text-sm font-medium text-gray-700 dark:text-gray-200 group-hover:text-black dark:group-hover:text-white transition-colors line-clamp-2">
                   {project.title}
                 </span>
-                <span className="font-mono text-sm text-gray-500 dark:text-gray-400 truncate">
+                <span className="font-mono text-xs sm:text-sm text-gray-500 dark:text-gray-400 line-clamp-2">
                   {project.description}
                 </span>
               </div>
@@ -327,7 +327,7 @@ function RecentCards() {
               className="group relative z-10 flex items-center justify-between p-2.5 sm:p-3 rounded-lg transition-colors w-full sm:w-fit sm:max-w-full"
             >
               <div className="flex flex-col gap-0.5 min-w-0 w-full">
-                <span className="text-sm font-medium text-gray-700 dark:text-gray-200 group-hover:text-black dark:group-hover:text-white transition-colors truncate">
+                <span className="text-sm font-medium text-gray-700 dark:text-gray-200 group-hover:text-black dark:group-hover:text-white transition-colors line-clamp-2">
                   {post.title}
                 </span>
                 <span className="text-xs text-gray-500 dark:text-gray-400 font-mono">
