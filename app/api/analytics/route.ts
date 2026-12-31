@@ -1,57 +1,45 @@
 import { cookies } from "next/headers";
 import { NextResponse } from "next/server";
+import { isFlooding, isSameOrigin } from "@/lib/guard";
 import { redis } from "@/lib/redis";
 
 const VISITS_KEY = "portfolio:analytics:visits";
 const UNIQUE_VISITORS_KEY = "portfolio:analytics:unique-visitors";
 const VISITOR_COOKIE = "portfolio_visitor";
 const SESSION_VISIT_COOKIE = "portfolio_session_visit";
+const UUID = /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/;
+const NEW_VISITS_PER_HOUR = 30;
 const CRAWLER_USER_AGENT = /(bot|crawler|spider|headless|preview|fetcher|scanner)/i;
 
 const responseOptions = {
   headers: { "Cache-Control": "no-store, max-age=0" },
 };
 
-function missingRedisVariables() {
-  return ["UPSTASH_REDIS_REST_URL", "UPSTASH_REDIS_REST_TOKEN"].filter(
-    (name) => !process.env[name],
+// the reason goes to the log only
+const unavailable = (error: unknown) => {
+  console.error(
+    "[analytics] Redis failed:",
+    error instanceof Error ? error.message : "unknown error",
   );
-}
+  return NextResponse.json(
+    { error: "Analytics are unavailable." },
+    { ...responseOptions, status: 503 },
+  );
+};
 
-function safeErrorMessage(error: unknown) {
-  if (!(error instanceof Error)) return "Unknown Redis error.";
-
-  return error.message
-    .replace(/https?:\/\/[^\s"'`]+/g, "[Redis URL]")
-    .replace(/(authorization|token|bearer)\s*[:=]?\s*[^\s,;]+/gi, "$1=[redacted]");
-}
+const readCounts = async () => {
+  const [visits, uniqueVisitors] = await Promise.all([
+    redis.get<number>(VISITS_KEY),
+    redis.scard(UNIQUE_VISITORS_KEY),
+  ]);
+  return { visits: visits ?? 0, uniqueVisitors };
+};
 
 export async function GET() {
-  const missing = missingRedisVariables();
-  if (missing.length > 0) {
-    return NextResponse.json(
-      { error: "Redis environment variables are missing.", missing },
-      { ...responseOptions, status: 503 },
-    );
-  }
-
   try {
-    const [visits, uniqueVisitors] = await Promise.all([
-      redis.get<number>(VISITS_KEY),
-      redis.scard(UNIQUE_VISITORS_KEY),
-    ]);
-
-    return NextResponse.json(
-      { visits: visits ?? 0, uniqueVisitors },
-      responseOptions,
-    );
+    return NextResponse.json(await readCounts(), responseOptions);
   } catch (error) {
-    const detail = safeErrorMessage(error);
-    console.error("[analytics] Redis read failed:", detail);
-    return NextResponse.json(
-      { error: "Unable to read analytics.", detail },
-      { ...responseOptions, status: 503 },
-    );
+    return unavailable(error);
   }
 }
 
@@ -64,34 +52,35 @@ export async function POST(request: Request) {
     });
   }
 
-  const missing = missingRedisVariables();
-  if (missing.length > 0) {
+  if (!isSameOrigin(request)) {
     return NextResponse.json(
-      { error: "Redis environment variables are missing.", missing },
-      { ...responseOptions, status: 503 },
+      { error: "Invalid request origin." },
+      { ...responseOptions, status: 403 },
     );
   }
 
   try {
     const cookieStore = await cookies();
-    let visitorId = cookieStore.get(VISITOR_COOKIE)?.value;
-    const isNewVisitor = !visitorId;
+    const savedId = cookieStore.get(VISITOR_COOKIE)?.value;
+    const isNewVisitor = !savedId || !UUID.test(savedId);
+    const visitorId = isNewVisitor ? crypto.randomUUID() : savedId;
     const isNewSessionVisit = !cookieStore.has(SESSION_VISIT_COOKIE);
 
-    if (!visitorId) visitorId = crypto.randomUUID();
+    // dropping the cookies must not be a way to run up the counts
+    if (
+      (isNewVisitor || isNewSessionVisit) &&
+      (await isFlooding(request, "visit", NEW_VISITS_PER_HOUR, 60 * 60))
+    ) {
+      return NextResponse.json(await readCounts(), responseOptions);
+    }
 
-    const results = await Promise.all([
-      isNewSessionVisit ? redis.incr(VISITS_KEY) : redis.get<number>(VISITS_KEY),
-      redis.sadd(UNIQUE_VISITORS_KEY, visitorId),
+    await Promise.all([
+      isNewSessionVisit && redis.incr(VISITS_KEY),
+      // a made-up id in the cookie never gets stored
+      isNewVisitor && redis.sadd(UNIQUE_VISITORS_KEY, visitorId),
     ]);
 
-    const response = NextResponse.json(
-      {
-        visits: results[0] ?? 0,
-        uniqueVisitors: await redis.scard(UNIQUE_VISITORS_KEY),
-      },
-      responseOptions,
-    );
+    const response = NextResponse.json(await readCounts(), responseOptions);
 
     if (isNewVisitor) {
       response.cookies.set(VISITOR_COOKIE, visitorId, {
@@ -114,11 +103,6 @@ export async function POST(request: Request) {
 
     return response;
   } catch (error) {
-    const detail = safeErrorMessage(error);
-    console.error("[analytics] Redis write failed:", detail);
-    return NextResponse.json(
-      { error: "Unable to record analytics.", detail },
-      { ...responseOptions, status: 503 },
-    );
+    return unavailable(error);
   }
 }

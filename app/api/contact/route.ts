@@ -1,4 +1,5 @@
 import { Resend } from "resend";
+import { isFlooding, isOverLimit, isSameOrigin } from "@/lib/guard";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -7,12 +8,13 @@ const MAX_NAME_LENGTH = 80;
 const MAX_EMAIL_LENGTH = 254;
 const MAX_MESSAGE_LENGTH = 4_000;
 const MAX_BODY_BYTES = 12 * 1024;
-const RATE_LIMIT_WINDOW_MS = 15 * 60 * 1_000;
+const RATE_LIMIT_SECONDS = 15 * 60;
 const RATE_LIMIT_MAX = 8;
-const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/i;
+const DAY_SECONDS = 24 * 60 * 60;
+const REPLIES_PER_ADDRESS = 2;
+const REPLIES_PER_DAY = 40;
+const EMAIL_PATTERN = /^[^\s@,;:<>()[\]"\\]+@[a-z0-9.-]+\.[a-z0-9-]{2,}$/i;
 const SUBMISSION_ID_PATTERN = /^[a-zA-Z0-9_-]{8,128}$/;
-
-const rateLimitStore = new Map<string, { count: number; resetAt: number }>();
 
 type ContactPayload = {
   name?: unknown;
@@ -40,22 +42,15 @@ const escapeHtml = (value: string) =>
     return entities[character];
   });
 
-const isRateLimited = (request: Request) => {
-  const forwardedFor = request.headers.get("x-forwarded-for");
-  const identifier = forwardedFor?.split(",")[0]?.trim() || "unknown";
-  const now = Date.now();
-  const entry = rateLimitStore.get(identifier);
-
-  if (!entry || entry.resetAt <= now) {
-    rateLimitStore.set(identifier, {
-      count: 1,
-      resetAt: now + RATE_LIMIT_WINDOW_MS,
-    });
+// nobody has proved they own the address, so it gets few replies and none of the visitor's text
+const mayReply = async (email: string) => {
+  try {
+    if (await isOverLimit("reply", email, REPLIES_PER_ADDRESS, DAY_SECONDS))
+      return false;
+    return !(await isOverLimit("replies", "all", REPLIES_PER_DAY, DAY_SECONDS));
+  } catch {
     return false;
   }
-
-  entry.count += 1;
-  return entry.count > RATE_LIMIT_MAX;
 };
 
 export async function POST(request: Request) {
@@ -64,12 +59,18 @@ export async function POST(request: Request) {
     return Response.json({ error: "Message is too large." }, { status: 413 });
   }
 
-  const origin = request.headers.get("origin");
-  if (origin && origin !== new URL(request.url).origin) {
+  if (!isSameOrigin(request)) {
     return Response.json({ error: "Invalid request origin." }, { status: 403 });
   }
 
-  if (isRateLimited(request)) {
+  // if redis is down, a message still gets through
+  const flooding = await isFlooding(
+    request,
+    "contact",
+    RATE_LIMIT_MAX,
+    RATE_LIMIT_SECONDS,
+  ).catch(() => false);
+  if (flooding) {
     return Response.json(
       { error: "Too many messages. Please try again in 15 minutes." },
       { status: 429 },
@@ -78,7 +79,13 @@ export async function POST(request: Request) {
 
   let body: ContactPayload;
   try {
-    body = await request.json();
+    const text = await request.text();
+    // the length header can be missing or wrong
+    if (Buffer.byteLength(text) > MAX_BODY_BYTES) {
+      return Response.json({ error: "Message is too large." }, { status: 413 });
+    }
+    body = JSON.parse(text);
+    if (typeof body !== "object" || body === null) throw new Error("not an object");
   } catch {
     return Response.json({ error: "Invalid request body." }, { status: 400 });
   }
@@ -157,10 +164,9 @@ export async function POST(request: Request) {
       <body style="margin:0;padding:24px;background:#ffffff;color:#171717;font-family:Arial,Helvetica,sans-serif;font-size:14px;line-height:22px;">
         <div style="max-width:560px;">
           <p>Message received</p>
-          <p>Thanks for getting in touch, ${safeName}.</p>
+          <p>Thanks for getting in touch.</p>
           <p>I’ve received your message and will reply within 1–2 business days.</p>
-          <p style="margin-bottom:4px;">Your message</p>
-          <p style="margin-top:0;color:#525252;">${safeMessage}</p>
+          <p>If you didn’t write to me, someone entered your address by mistake and you can ignore this email.</p>
           <p>Best regards,<br />Subash Lama Tamang</p>
           <p style="color:#737373;font-size:12px;">Sent from the contact form on <a href="${siteUrl}" style="color:#525252;">subashlamatamang.com.np</a></p>
         </div>
@@ -189,13 +195,13 @@ export async function POST(request: Request) {
     );
   }
 
-  if (process.env.SEND_AUTO_REPLY !== "false") {
+  if (process.env.SEND_AUTO_REPLY !== "false" && (await mayReply(email))) {
     const { error } = await resend.emails.send(
       {
         from: `${senderName} <${senderEmail}>`,
         to: [email],
         subject: `Thanks for contacting ${senderName}`,
-        text: `Hi ${name},\n\nThanks for getting in touch. I've received your message and will reply within 1–2 business days.\n\nYour message:\n${message}\n\nBest regards,\nSubash Lama Tamang`,
+        text: `Hi,\n\nThanks for getting in touch. I've received your message and will reply within 1–2 business days.\n\nIf you didn't write to me, someone entered your address by mistake and you can ignore this email.\n\nBest regards,\nSubash Lama Tamang`,
         html: autoReplyHtml,
         headers: {
           "Auto-Submitted": "auto-replied",
