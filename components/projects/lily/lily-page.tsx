@@ -18,16 +18,14 @@ export default function LilyPage() {
         <RollingText text="Lily" />
       </h1>
       <p className="mb-8 text-sm leading-relaxed text-gray-600 dark:text-gray-400">
-        Click a lily to fold it, drag to spin, and right-click or long-press to
-        change its color. Pinch to zoom.
+        Flowers you can actually mess with. Click a lily to fold it, drag to
+        spin it, right-click or long-press for a new color, and pinch to zoom.
       </p>
 
       <LilyGarden />
 
       <p className="mt-8 text-sm leading-relaxed text-gray-600 dark:text-gray-400">
-        I wrote this as a desktop app in Blood, where the processor draws every
-        point. Here the same Blood code runs in your browser as WebAssembly, and
-        your graphics card does the drawing.
+        Lilies for you :D.
       </p>
       <a
         href="https://github.com/axosis00x/lily"
