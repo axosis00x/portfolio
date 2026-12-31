@@ -2,7 +2,6 @@
 
 import { useEffect } from "react";
 import Link from "next/link";
-import LampCord from "./lamp-cord";
 import ReadingSnail from "./reading-snail";
 import { readingMinutes } from "@/lib/blog";
 import { useLightsOff } from "@/lib/lights";
@@ -28,7 +27,6 @@ const BlogPost = ({
   return (
     <article className="max-w-2xl mx-auto py-8 sm:py-12">
       <ReadingSnail />
-      <LampCord />
       <header className="mb-10">
         <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-balance text-black dark:text-[#e4e4e4] leading-tight">
           {post.title}

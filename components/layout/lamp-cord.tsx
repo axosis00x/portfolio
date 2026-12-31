@@ -1,16 +1,23 @@
 "use client";
 
 import { useEffect, useRef } from "react";
+import { usePathname } from "next/navigation";
 import gsap from "gsap";
+import { onIntroDone } from "@/lib/intro";
 import { toggleLights, useLightsOff } from "@/lib/lights";
 
 const PULL_LIMIT = 46;
 const PULL_TO_SWITCH = 18;
+// far enough up to clear the tallest cord
+const HIDDEN_Y = -180;
 
+// lives in the site frame, so it can drop in and out as the blog comes and goes.
 // narrow screens have no margin, so there the cord hangs through the navbar gap
 // and only follows the scroll while the lights are off
 export default function LampCord() {
-  const lightsOff = useLightsOff();
+  const pathname = usePathname();
+  const active = pathname === "/blogs" || pathname.startsWith("/blogs/");
+  const lightsOff = useLightsOff() && active;
   const cordRef = useRef<HTMLSpanElement>(null);
   const darkRef = useRef<HTMLDivElement>(null);
   const dragRef = useRef<{ startY: number; pull: number } | null>(null);
@@ -29,6 +36,18 @@ export default function LampCord() {
       window.removeEventListener("pointerdown", aim);
     };
   }, []);
+
+  useEffect(() => {
+    const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const move = () =>
+      gsap.to(cordRef.current, {
+        y: active ? 0 : HIDDEN_Y,
+        duration: still ? 0 : active ? 1.1 : 0.45,
+        ease: active ? "elastic.out(0.8, 0.5)" : "back.in(1.6)",
+        overwrite: true,
+      });
+    return active ? onIntroDone(move) : void move();
+  }, [active]);
 
   const release = () => {
     gsap.to(cordRef.current, {
@@ -50,6 +69,7 @@ export default function LampCord() {
         type="button"
         aria-label={lightsOff ? "Turn the lights on" : "Turn the lights off"}
         aria-pressed={lightsOff}
+        inert={!active}
         onPointerDown={(event) => {
           event.currentTarget.setPointerCapture(event.pointerId);
           dragRef.current = { startY: event.clientY, pull: 0 };
@@ -81,6 +101,7 @@ export default function LampCord() {
       >
         <span
           ref={cordRef}
+          style={{ transform: `translateY(${HIDDEN_Y}px)` }}
           className={`relative block h-[calc(100%-50px)] w-0.5 ${lightsOff ? "bg-gray-500" : "bg-gray-400 dark:bg-gray-600"}`}
         >
           <span className="absolute bottom-full left-0 h-14 w-full bg-inherit" />

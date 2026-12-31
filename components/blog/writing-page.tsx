@@ -1,7 +1,6 @@
 "use client";
 
 import Link from "next/link";
-import LampCord from "./lamp-cord";
 import RollingText from "@/components/shared/rolling-text";
 import { BLOG_POSTS } from "@/data/blogData";
 import { readingMinutes } from "@/lib/blog";
@@ -20,7 +19,6 @@ const Blog = () => {
 
   return (
     <div className="max-w-2xl mx-auto py-8 sm:py-12">
-      <LampCord />
       <h1 className="font-pixel text-4xl leading-none text-black dark:text-[#e4e4e4] mb-2">
         <RollingText text="Writing" />
       </h1>
