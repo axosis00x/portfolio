@@ -1,5 +1,12 @@
 import type { FromWorker, ToWorker, Variety } from "./messages";
-import { FRAGMENT, GLOW_FRAGMENT, GLOW_VERTEX, VERTEX } from "./shaders";
+import {
+  FRAGMENT,
+  GLOW_FRAGMENT,
+  GLOW_VERTEX,
+  LIGHT_FRAGMENT,
+  LIGHT_VERTEX,
+  VERTEX,
+} from "./shaders";
 
 // the exports of tools/lily/web.blood
 interface Garden {
@@ -9,7 +16,8 @@ interface Garden {
   blood_free: (at: number, bytes: number) => void;
   lily_new: () => bigint;
   lily_count: (stage: bigint, kind: number) => number;
-  lily_vertices: (stage: bigint, kind: number, at: number, words: number) => void;
+  lily_points: (stage: bigint, kind: number, at: number, words: number) => void;
+  lily_lights: (stage: bigint, at: number, floats: number) => number;
   lily_paints: (at: number, words: number) => number;
   lily_frame: (
     stage: bigint,
@@ -35,9 +43,11 @@ interface Garden {
   lily_color: (index: number) => number;
 }
 
-const [DOTS, THREADS, HAIRS, POLLEN] = [0, 1, 2, 3];
-const VERTEX_BYTES = 40;
+const [DOTS, POLLEN] = [0, 1];
+const POINT_BYTES = 32;
 const MOST_POLLEN = 4000;
+const MOST_LIGHTS = 256;
+const LIGHT_BYTES = 20;
 const PAINT_COLUMNS = 1024;
 const SLOW_MS = 22;
 const TIMED_FRAMES = 40;
@@ -81,6 +91,7 @@ const start = async (canvas: OffscreenCanvas, wasm: string) => {
   };
   const lily = program(VERTEX, FRAGMENT);
   const glow = program(GLOW_VERTEX, GLOW_FRAGMENT);
+  const light = program(LIGHT_VERTEX, LIGHT_FRAGMENT);
 
   const response = await fetch(wasm);
   if (!response.ok) throw new Error(`lily.wasm: ${response.status}`);
@@ -97,7 +108,7 @@ const start = async (canvas: OffscreenCanvas, wasm: string) => {
   };
 
   const layer = (kind: number, most?: number) => {
-    const bytes = (most ?? g.lily_count(stage, kind) * (kind === DOTS ? 1 : 2)) * VERTEX_BYTES;
+    const bytes = (most ?? g.lily_count(stage, kind)) * POINT_BYTES;
     const vao = gl.createVertexArray();
     const buffer = gl.createBuffer();
     gl.bindVertexArray(vao);
@@ -106,22 +117,31 @@ const start = async (canvas: OffscreenCanvas, wasm: string) => {
       gl.bufferData(gl.ARRAY_BUFFER, bytes, gl.DYNAMIC_DRAW);
     } else {
       const at = alloc(bytes);
-      g.lily_vertices(stage, kind, at, bytes / 4);
+      g.lily_points(stage, kind, at, bytes / 4);
       gl.bufferData(gl.ARRAY_BUFFER, new Uint8Array(g.memory.buffer, at, bytes), gl.STATIC_DRAW);
       g.blood_free(at, bytes);
     }
-    gl.vertexAttribPointer(0, 4, gl.FLOAT, false, VERTEX_BYTES, 0);
-    gl.vertexAttribIPointer(1, 1, gl.UNSIGNED_INT, VERTEX_BYTES, 16);
-    gl.vertexAttribPointer(2, 4, gl.UNSIGNED_BYTE, false, VERTEX_BYTES, 20);
-    gl.vertexAttribPointer(3, 4, gl.UNSIGNED_BYTE, false, VERTEX_BYTES, 24);
-    gl.vertexAttribPointer(4, 3, gl.FLOAT, false, VERTEX_BYTES, 28);
+    gl.vertexAttribPointer(0, 4, gl.FLOAT, false, POINT_BYTES, 0);
+    gl.vertexAttribIPointer(1, 1, gl.UNSIGNED_INT, POINT_BYTES, 16);
+    gl.vertexAttribPointer(2, 4, gl.UNSIGNED_BYTE, false, POINT_BYTES, 20);
+    gl.vertexAttribPointer(3, 2, gl.UNSIGNED_BYTE, false, POINT_BYTES, 24);
+    gl.vertexAttribPointer(4, 1, gl.FLOAT, false, POINT_BYTES, 28);
     for (let i = 0; i < 5; i++) gl.enableVertexAttribArray(i);
-    return { vao, buffer, vertices: bytes / VERTEX_BYTES };
+    return { vao, buffer, points: bytes / POINT_BYTES };
   };
   const dots = layer(DOTS);
-  const threads = layer(THREADS);
-  const hairs = layer(HAIRS);
   const pollen = layer(POLLEN, MOST_POLLEN);
+
+  const lights = { vao: gl.createVertexArray(), buffer: gl.createBuffer() };
+  gl.bindVertexArray(lights.vao);
+  gl.bindBuffer(gl.ARRAY_BUFFER, lights.buffer);
+  gl.bufferData(gl.ARRAY_BUFFER, MOST_LIGHTS * LIGHT_BYTES, gl.DYNAMIC_DRAW);
+  gl.vertexAttribPointer(0, 3, gl.FLOAT, false, LIGHT_BYTES, 0);
+  gl.vertexAttribPointer(1, 2, gl.FLOAT, false, LIGHT_BYTES, 12);
+  for (let i = 0; i < 2; i++) {
+    gl.enableVertexAttribArray(i);
+    gl.vertexAttribDivisor(i, 1);
+  }
 
   const rows = Math.ceil(g.lily_paints(0, 0) / PAINT_COLUMNS);
   const paintBytes = rows * PAINT_COLUMNS * 4;
@@ -141,7 +161,8 @@ const start = async (canvas: OffscreenCanvas, wasm: string) => {
     head: at(lily, "head"),
     flowers: at(lily, "flowers"),
     size: at(lily, "size"),
-    pass: at(lily, "pass"),
+    lightSize: at(light, "size"),
+    lightZoom: at(light, "zoom"),
     glowSize: at(glow, "size"),
     glow: at(glow, "glow"),
   };
@@ -157,7 +178,8 @@ const start = async (canvas: OffscreenCanvas, wasm: string) => {
   g.blood_free(nameAt, 64);
 
   const frameAt = alloc(FRAME_FLOATS * 4);
-  const pollenAt = alloc(MOST_POLLEN * VERTEX_BYTES);
+  const lightsAt = alloc(MOST_LIGHTS * LIGHT_BYTES);
+  const pollenAt = alloc(MOST_POLLEN * POINT_BYTES);
   gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
   gl.depthFunc(gl.LEQUAL);
 
@@ -227,30 +249,34 @@ const start = async (canvas: OffscreenCanvas, wasm: string) => {
     gl.uniform4fv(uniforms.head, frame.subarray(0, 24));
     gl.uniform4fv(uniforms.flowers, frame.subarray(24));
     gl.uniform2f(uniforms.size, width, height);
-    gl.uniform1i(uniforms.pass, 0);
     gl.bindVertexArray(dots.vao);
-    gl.drawArrays(gl.POINTS, 0, dots.vertices);
+    gl.drawArrays(gl.POINTS, 0, dots.points);
 
     const motes = Math.min(g.lily_count(stage, POLLEN), MOST_POLLEN);
     if (motes) {
-      g.lily_vertices(stage, POLLEN, pollenAt, (MOST_POLLEN * VERTEX_BYTES) / 4);
+      g.lily_points(stage, POLLEN, pollenAt, (MOST_POLLEN * POINT_BYTES) / 4);
       gl.bindVertexArray(pollen.vao);
       gl.bindBuffer(gl.ARRAY_BUFFER, pollen.buffer);
       gl.bufferSubData(
         gl.ARRAY_BUFFER, 0,
-        new Uint8Array(g.memory.buffer, pollenAt, motes * VERTEX_BYTES),
+        new Uint8Array(g.memory.buffer, pollenAt, motes * POINT_BYTES),
       );
       gl.drawArrays(gl.POINTS, 0, motes);
     }
 
     gl.enable(gl.BLEND);
     gl.depthMask(false);
-    gl.uniform1i(uniforms.pass, 1);
-    gl.bindVertexArray(threads.vao);
-    gl.drawArrays(gl.LINES, 0, threads.vertices);
-    gl.uniform1i(uniforms.pass, 2);
-    gl.bindVertexArray(hairs.vao);
-    gl.drawArrays(gl.LINES, 0, hairs.vertices);
+    const count = g.lily_lights(stage, lightsAt, MOST_LIGHTS * 5);
+    gl.useProgram(light);
+    gl.uniform2f(uniforms.lightSize, width, height);
+    gl.uniform1f(uniforms.lightZoom, zoomed);
+    gl.bindVertexArray(lights.vao);
+    gl.bindBuffer(gl.ARRAY_BUFFER, lights.buffer);
+    gl.bufferSubData(
+      gl.ARRAY_BUFFER, 0,
+      new Uint8Array(g.memory.buffer, lightsAt, count * LIGHT_BYTES),
+    );
+    gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, count);
 
     const name = frame[22] > 0.5 ? varieties[frame[21]].name : "";
     if (name !== shown) send({ type: "name", name });

@@ -9,13 +9,12 @@ export const VERTEX = `${HEAD}
 layout(location = 0) in vec4 place; // xyz, seed
 layout(location = 1) in uint ink;
 layout(location = 2) in vec4 face; // xyz, tone
-layout(location = 3) in vec4 kind; // flower, finish, end
-layout(location = 4) in vec3 sway;
+layout(location = 3) in vec2 kind; // flower, finish
+layout(location = 4) in float scale;
 
 uniform vec4 head[6];
 uniform vec4 flowers[36]; // three per flower: base + fold, axis + 1/size, dress
 uniform vec2 size;
-uniform int pass; // 0 dots, 1 threads, 2 hairs
 uniform sampler2D paints;
 out vec4 color;
 
@@ -36,7 +35,7 @@ vec3 jiggle(float seed, float t, vec3 speed, vec3 spread) {
 vec3 drift(vec3 at, float seed, float t) {
   vec3 p = at + flow(at, t) * 0.045;
   return p + flow(p * 3.7 + 4.0, t * 1.9) * 0.012
-    + jiggle(seed, t, vec3(2.3, 2.9, 1.7), vec3(90.0, 70.0, 50.0)) * 0.0035;
+    + jiggle(seed, t, vec3(2.3, 2.9, 1.7), vec3(90.0, 70.0, 50.0)) * 0.0012;
 }
 
 vec3 folded(vec3 at, vec4 base, vec4 axis) {
@@ -90,7 +89,7 @@ vec3 bytes(uint c) {
 
 vec3 paint(vec4 dress, int cell) {
   float along = float(ink) * (0.85 / 4096.0) + place.w * 0.15;
-  int at = int(along <= dress.z ? dress.x : dress.y) * 12290 + cell;
+  int at = int(along <= dress.z ? dress.x : dress.y) * 12288 + cell;
   return texelFetch(paints, ivec2(at % 1024, at / 1024), 0).rgb;
 }
 
@@ -99,37 +98,22 @@ void main() {
   float zoom = head[0].w;
   int f = int(kind.x) * 3;
   int finish = int(kind.y);
-  int end = int(kind.z);
   vec4 base = flowers[f];
   vec4 axis = flowers[f + 1];
   vec4 dress = flowers[f + 2];
 
   vec3 at = place.xyz;
-  if (base.w != 0.0) {
-    // threads run behind the petals, so they gather at the base instead
-    if (pass == 1) at.xy += (base.xy - at.xy) * base.w * 0.85;
-    else at = folded(at, base, axis);
-  }
+  if (base.w != 0.0) at = folded(at, base, axis);
   vec3 p = drift(at, place.w, t);
-  if (pass != 0 && end == 1) {
-    p += sway * head[0].y * (0.7 + 0.5 * sin(t * 1.4 + place.w * 40.0));
-    p += jiggle(place.w, t, vec3(2.1, 1.7, 1.3), vec3(61.0, 47.0, 29.0)) * length(sway) * 0.4;
-  }
 
   vec3 q = stirred(turned(p + vec3(0.0, 0.0, 0.3)));
   float near = 1.0 / max(CAMERA_Z - q.z, 0.1);
   vec2 slope = vec2(q.x, q.y + head[0].z) * near;
-  float depth = clamp(q.z * -0.15 - (pass == 2 ? 0.004 : 0.0), -1.0, 0.9999);
+  float depth = clamp(q.z * -0.15, -1.0, 0.9999);
   gl_Position = vec4(slope * zoom * 2.0 / size, depth, 1.0);
 
-  if (pass != 0) {
-    vec3 c = finish == 3 ? paint(dress, 12288 + end) : bytes(ink);
-    color = vec4(c, pass == 1 ? 0.125 : end == 0 ? 0.7 : 0.385);
-    return;
-  }
-
   gl_PointSize = head[4].w * CAMERA_Z * min(near, finish == 0 ? 1.0 / CAMERA_Z : 1.0);
-  if (end == 2) gl_PointSize *= sway.x;
+  gl_PointSize *= scale;
   bool hidden = near > 1.0 / 1.2;
   if (finish == 0) {
     color = vec4(bytes(ink), 1.0);
@@ -173,4 +157,28 @@ void main() {
   // such dark shades would show as rings, so the rounding is random
   float grit = fract(sin(dot(gl_FragCoord.xy, vec2(12.9898, 78.233))) * 43758.5453) - 0.5;
   pixel = vec4(k * k * glow + grit / 255.0, 1.0);
+}`;
+
+export const LIGHT_VERTEX = `${HEAD}
+layout(location = 0) in vec3 place; // in pixels, then depth
+layout(location = 1) in vec2 light; // radius, power
+uniform vec2 size;
+uniform float zoom;
+out vec2 off;
+out float power;
+void main() {
+  off = vec2(gl_VertexID & 1, gl_VertexID >> 1) * 2.0 - 1.0;
+  power = light.y;
+  vec2 at = (place.xy + off * light.x - size * 0.5) * zoom * 2.0 / size;
+  gl_Position = vec4(at.x, -at.y, place.z, 1.0);
+}`;
+
+export const LIGHT_FRAGMENT = `${HEAD}
+in vec2 off;
+in float power;
+out vec4 pixel;
+void main() {
+  float k = max(1.0 - length(off), 0.0);
+  float k3 = k * k * k;
+  pixel = vec4(1.0, 0.902, 0.431, power * min(0.34 * k3 + 1.5 * k3 * k3 * k3, 0.96));
 }`;

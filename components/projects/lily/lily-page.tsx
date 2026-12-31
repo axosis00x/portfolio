@@ -18,8 +18,8 @@ export default function LilyPage() {
         <RollingText text="Lily" />
       </h1>
       <p className="mb-8 text-sm leading-relaxed text-gray-600 dark:text-gray-400">
-        Stroke the petals, click a lily to fold it, drag to spin, and right-click
-        or long-press to change its color. Pinch to zoom.
+        Click a lily to fold it, drag to spin, and right-click or long-press to
+        change its color. Pinch to zoom.
       </p>
 
       <LilyGarden />

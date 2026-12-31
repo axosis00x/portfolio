@@ -5,36 +5,33 @@ pub struct Stage {
     garden: Garden
     hand: Hand = .Free
     grains: Vec<Grain>
-    hairs: Vec<Strand>
-    threads: Vec<Strand>
 }
 
 @export("lily_new") pub fn lily_new() -> u64 {
     let scene = build_scene()
     let garden = Garden.new(scene.flowers.clone())
-    let Cloud { grains, hairs, threads, .. } = move scene
-    std.hot.box_new(Stage { garden: move garden, grains: move grains, hairs: move hairs, threads: move threads })
+    let Cloud { grains, .. } = move scene
+    std.hot.box_new(Stage { garden: move garden, grains: move grains })
 }
 
+/// 0 grains, 1 pollen
 @export("lily_count") pub fn lily_count(stage: u64, kind: u32) -> u32 {
     let s = std.hot.box_take<Stage>(stage)
-    let n = if kind == 0 { s.grains.len() } else if kind == 1 { s.threads.len() } else if kind == 2 { s.hairs.len() } else { s.garden.pollen.motes.len() }
+    let n = if kind == 0 { s.grains.len() } else { s.garden.pollen.motes.len() }
     std.hot.box_put(stage, move s)
     n.to_u32()
 }
 
-/// ten words per vertex: place, seed, ink, face and tone, flower and finish and end, sway
-priv fn put(mut out: [u32], at: u64, g: Grain, end: u32, sway: (f32, f32, f32)) {
+/// eight words per point: place, seed, ink, face and tone, flower and finish, size
+priv fn put(mut out: [u32], at: u64, g: Grain, size: f32) {
     out[at] = g.x.to_bits()
     out[at + 1] = g.y.to_bits()
     out[at + 2] = g.z.to_bits()
     out[at + 3] = g.seed.to_bits()
     out[at + 4] = g.ink
     out[at + 5] = byte(g.face_x) | byte(g.face_y) << 8 | byte(g.face_z) << 16 | g.tone.to_u32() << 24
-    out[at + 6] = g.flower.to_u32() | finish_code(g.finish) << 8 | end << 16
-    out[at + 7] = sway.0.to_bits()
-    out[at + 8] = sway.1.to_bits()
-    out[at + 9] = sway.2.to_bits()
+    out[at + 6] = g.flower.to_u32() | finish_code(g.finish) << 8
+    out[at + 7] = size.to_bits()
 }
 
 priv fn byte(x: i8) -> u32 { (x.to_i32() + 128).to_u32() }
@@ -43,26 +40,32 @@ priv fn finish_code(f: Finish) -> u32 {
     match f { .Glowing => 0, .Lit => 1, .Round => 2, .Petal => 3, .Spot => 4 }
 }
 
-@export("lily_vertices") pub fn lily_vertices(stage: u64, kind: u32, mut out: [u32]) {
+@export("lily_points") pub fn lily_points(stage: u64, kind: u32, mut out: [u32]) {
     let s = std.hot.box_take<Stage>(stage)
-    let none: (f32, f32, f32) = (0.0, 0.0, 0.0)
     if kind == 0 {
-        for i in 0..s.grains.len() { put(mut out, i * 10, s.grains[i], 0, none) }
-    } else if kind == 3 {
-        // the size takes the place of the sway
+        for i in 0..s.grains.len() { put(mut out, i * 8, s.grains[i], 1.0) }
+    } else {
         for i in 0..s.garden.pollen.motes.len() {
             let m = s.garden.pollen.motes[i]
-            put(mut out, i * 10, m.grain, 2, (m.size(), 0.0, 0.0))
-        }
-    } else {
-        let strands = if kind == 1 { s.threads.view_of() } else { s.hairs.view_of() }
-        for i in 0..strands.len() {
-            let t = strands[i]
-            put(mut out, i * 20, t.from, 0, none)
-            put(mut out, i * 20 + 10, t.to, 1, (t.sway_x, t.sway_y, t.sway_z))
+            put(mut out, i * 8, m.grain, m.size())
         }
     }
     std.hot.box_put(stage, move s)
+}
+
+/// five numbers per firefly: x, y, depth, radius, power. returns how many there are
+@export("lily_lights") pub fn lily_lights(stage: u64, mut out: [f32]) -> u32 {
+    let s = std.hot.box_take<Stage>(stage)
+    let v = s.garden.view()
+    let lights = v.projector(s.garden.flowers).fireflies(v.height)
+    let n = std.num.min(lights.len(), out.len() / 5)
+    for i in 0..n {
+        let l = lights[i]
+        let row: [f32; 5] = [l.x, l.y, l.z, l.radius, l.power]
+        for k in 0..5 { out[i * 5 + k] = row[k] }
+    }
+    std.hot.box_put(stage, move s)
+    n.to_u32()
 }
 
 @export("lily_paints") pub fn lily_paints(mut out: [u32]) -> u32 {
@@ -80,7 +83,7 @@ priv fn finish_code(f: Finish) -> u32 {
     let v = s.garden.view()
     let p = v.projector(s.garden.flowers)
     let head: [f32; 24] = [
-        p.time, p.swing, p.lift, p.zoom,
+        p.time, 0.0, p.lift, p.zoom,
         p.cos_y, p.sin_y, p.cos_x, p.sin_x,
         p.gust.x, p.gust.y, p.gust.push_x, p.gust.push_y,
         p.ripple.x, p.ripple.y, p.ripple.radius, p.ripple.strength,

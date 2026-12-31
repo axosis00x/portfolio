@@ -7,11 +7,11 @@ export const PROJECTS: Project[] = [
     id: "5",
     title: "Lily",
     description:
-      "Lilies made of hundreds of thousands of points. Stroke the petals, spin them, change their colors. It runs right here in your browser.",
+      "Lilies made of hundreds of thousands of points. Fold them, spin them, change their colors. It runs right here in your browser.",
     tech: ["Blood", "WebAssembly", "WebGL"],
     link: "/projects/lily",
     github: "https://github.com/axosis00x/lily",
-    image: "/projects/lily.webp",
+    image: "/projects/lily-moonlight.webp",
     isFeatured: true,
   },
   {
@@ -44,7 +44,7 @@ export const PROJECTS: Project[] = [
     tech: ["Nix", "NixOS", "Home Manager"],
     link: "https://github.com/axosis00x/nyxcraft",
     github: "https://github.com/axosis00x/nyxcraft",
-    image: "/projects/nyxcraft.png",
+    image: "/projects/nyxcraft.webp",
   },
   {
     id: "4",

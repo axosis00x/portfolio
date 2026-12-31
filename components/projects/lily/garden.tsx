@@ -286,11 +286,11 @@ export default function LilyGarden() {
         ref={frameRef}
         role="application"
         tabIndex={0}
-        aria-label="A bouquet of lilies drawn from points and fine lines"
+        aria-label="A bouquet of lilies drawn with points, and fireflies around them"
         className={`relative w-full cursor-grab touch-pan-y overflow-hidden rounded-md border border-gray-300 bg-black select-none [-webkit-touch-callout:none] active:cursor-grabbing dark:border-[#3a3a3c] ${full ? "min-h-0 grow" : "aspect-[4/5] max-h-[80svh] sm:aspect-square"}`}
       >
         <Image
-          src="/projects/lily.webp"
+          src="/projects/lily-moonlight.webp"
           alt=""
           fill
           priority
