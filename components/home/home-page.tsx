@@ -85,7 +85,6 @@ export default function HomePage() {
         <RecentList
           icon={<FolderGit2 size={12} />}
           label="Selected Projects"
-          external
           items={PROJECTS.slice(0, RECENT_COUNT).map((project) => ({
             id: project.id,
             href: project.link,

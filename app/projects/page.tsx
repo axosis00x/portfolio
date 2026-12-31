@@ -23,7 +23,7 @@ export default function Page() {
             "@type": "CreativeWork",
             name: project.title,
             description: project.description,
-            url: project.link,
+            url: new URL(project.link, SITE_URL).href,
             keywords: project.tech,
           })),
         }}

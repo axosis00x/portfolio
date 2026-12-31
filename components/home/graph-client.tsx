@@ -189,7 +189,7 @@ const Graph = () => {
   };
 
   const openNode = (node: GraphNode) => {
-    if (node.kind === "project") {
+    if (node.path.startsWith("http")) {
       window.open(node.path, "_blank", "noopener,noreferrer");
     } else {
       router.push(node.path);

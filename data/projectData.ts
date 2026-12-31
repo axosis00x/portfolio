@@ -4,6 +4,17 @@ export type { Project };
 
 export const PROJECTS: Project[] = [
   {
+    id: "5",
+    title: "Lily",
+    description:
+      "Lilies made of hundreds of thousands of points. Stroke the petals, spin them, change their colors. It runs right here in your browser.",
+    tech: ["Blood", "WebAssembly", "WebGL"],
+    link: "/projects/lily",
+    github: "https://github.com/axosis00x/lily",
+    image: "/projects/lily.webp",
+    isFeatured: true,
+  },
+  {
     id: "1",
     title: "My portfolio",
     description:

@@ -1,0 +1,145 @@
+/// the garden for a web page. javascript owns the loop, and webgl draws what this hands over
+namespace lily
+
+pub struct Stage {
+    garden: Garden
+    hand: Hand = .Free
+    grains: Vec<Grain>
+    hairs: Vec<Strand>
+    threads: Vec<Strand>
+}
+
+@export("lily_new") pub fn lily_new() -> u64 {
+    let scene = build_scene()
+    let garden = Garden.new(scene.flowers.clone())
+    let Cloud { grains, hairs, threads, .. } = move scene
+    std.hot.box_new(Stage { garden: move garden, grains: move grains, hairs: move hairs, threads: move threads })
+}
+
+@export("lily_count") pub fn lily_count(stage: u64, kind: u32) -> u32 {
+    let s = std.hot.box_take<Stage>(stage)
+    let n = if kind == 0 { s.grains.len() } else if kind == 1 { s.threads.len() } else if kind == 2 { s.hairs.len() } else { s.garden.pollen.motes.len() }
+    std.hot.box_put(stage, move s)
+    n.to_u32()
+}
+
+/// ten words per vertex: place, seed, ink, face and tone, flower and finish and end, sway
+priv fn put(mut out: [u32], at: u64, g: Grain, end: u32, sway: (f32, f32, f32)) {
+    out[at] = g.x.to_bits()
+    out[at + 1] = g.y.to_bits()
+    out[at + 2] = g.z.to_bits()
+    out[at + 3] = g.seed.to_bits()
+    out[at + 4] = g.ink
+    out[at + 5] = byte(g.face_x) | byte(g.face_y) << 8 | byte(g.face_z) << 16 | g.tone.to_u32() << 24
+    out[at + 6] = g.flower.to_u32() | finish_code(g.finish) << 8 | end << 16
+    out[at + 7] = sway.0.to_bits()
+    out[at + 8] = sway.1.to_bits()
+    out[at + 9] = sway.2.to_bits()
+}
+
+priv fn byte(x: i8) -> u32 { (x.to_i32() + 128).to_u32() }
+
+priv fn finish_code(f: Finish) -> u32 {
+    match f { .Glowing => 0, .Lit => 1, .Round => 2, .Petal => 3, .Spot => 4 }
+}
+
+@export("lily_vertices") pub fn lily_vertices(stage: u64, kind: u32, mut out: [u32]) {
+    let s = std.hot.box_take<Stage>(stage)
+    let none: (f32, f32, f32) = (0.0, 0.0, 0.0)
+    if kind == 0 {
+        for i in 0..s.grains.len() { put(mut out, i * 10, s.grains[i], 0, none) }
+    } else if kind == 3 {
+        // the size takes the place of the sway
+        for i in 0..s.garden.pollen.motes.len() {
+            let m = s.garden.pollen.motes[i]
+            put(mut out, i * 10, m.grain, 2, (m.size(), 0.0, 0.0))
+        }
+    } else {
+        let strands = if kind == 1 { s.threads.view_of() } else { s.hairs.view_of() }
+        for i in 0..strands.len() {
+            let t = strands[i]
+            put(mut out, i * 20, t.from, 0, none)
+            put(mut out, i * 20 + 10, t.to, 1, (t.sway_x, t.sway_y, t.sway_z))
+        }
+    }
+    std.hot.box_put(stage, move s)
+}
+
+@export("lily_paints") pub fn lily_paints(mut out: [u32]) -> u32 {
+    let paints = mix_paints()
+    for i in 0..std.num.min(paints.len(), out.len()) { out[i] = paints[i] }
+    paints.len().to_u32()
+}
+
+/// moves on by `dt` and writes what the shaders need
+@export("lily_frame") pub fn lily_frame(stage: u64, width: u32, height: u32, dt: f32, mut out: [f32]) {
+    let s = std.hot.box_take<Stage>(stage)
+    s.garden.width = width.to_u64()
+    s.garden.height = height.to_u64()
+    s.garden.advance(dt)
+    let v = s.garden.view()
+    let p = v.projector(s.garden.flowers)
+    let head: [f32; 24] = [
+        p.time, p.swing, p.lift, p.zoom,
+        p.cos_y, p.sin_y, p.cos_x, p.sin_x,
+        p.gust.x, p.gust.y, p.gust.push_x, p.gust.push_y,
+        p.ripple.x, p.ripple.y, p.ripple.radius, p.ripple.strength,
+        v.glow[0], v.glow[1], v.glow[2], p.dot_size,
+        p.gust_force, s.garden.picked.to_f32(), s.garden.name_seconds, 0.0,
+    ]
+    for i in 0..24 { out[i] = head[i] }
+    for i in 0..FLOWERS {
+        let h = p.hinges[i]
+        let d = v.dress[i]
+        let row: [f32; 12] = [
+            h.x, h.y, h.z, h.fold,
+            h.axis_x, h.axis_y, h.axis_z, h.per_size,
+            d.now.to_f32(), d.was.to_f32(), d.spread, 0.0,
+        ]
+        for k in 0..12 { out[24 + i * 12 + k] = row[k] }
+    }
+    std.hot.box_put(stage, move s)
+}
+
+/// 0 press, 1 move, 2 release, 3 leave, 4 recolor
+@export("lily_pointer") pub fn lily_pointer(stage: u64, kind: u32, x: f32, y: f32, part_x: f32, part_y: f32, time_ms: f64) {
+    let s = std.hot.box_take<Stage>(stage)
+    let at = Touch { x, y, part_x, part_y, time_ns: (time_ms * 1000000.0).to_u64() }
+    if kind == 0 { s.garden.press(mut s.hand, at) }
+    else if kind == 1 { s.garden.move_to(mut s.hand, at) }
+    else if kind == 2 { s.garden.release(mut s.hand, at) }
+    else if kind == 3 { s.garden.let_go(mut s.hand) }
+    else { s.garden.recolor_at(part_x, part_y) }
+    std.hot.box_put(stage, move s)
+}
+
+/// 1 turn, 2 fold all, 3 reset, 4 pause
+@export("lily_do") pub fn lily_do(stage: u64, what: u32) {
+    let s = std.hot.box_take<Stage>(stage)
+    if what == 1 { s.garden.camera.turning = !s.garden.camera.turning }
+    else if what == 2 { s.garden.toggle_all() }
+    else if what == 3 { s.garden.reset() }
+    else { s.garden.paused = !s.garden.paused }
+    std.hot.box_put(stage, move s)
+}
+
+@export("lily_choose") pub fn lily_choose(stage: u64, choice: u32) {
+    let s = std.hot.box_take<Stage>(stage)
+    s.garden.choose(choice.to_u64())
+    std.hot.box_put(stage, move s)
+}
+
+@export("lily_varieties") pub fn lily_varieties() -> u32 { NAMES.len().to_u32() }
+
+/// writes the name and returns its length
+@export("lily_name") pub fn lily_name(ix: u32, mut out: [u8]) -> u32 {
+    let name = std.bytes.of_str(NAMES[ix.to_u64()])
+    let n = std.num.min(name.len(), out.len())
+    for i in 0..n { out[i] = name[i] }
+    n.to_u32()
+}
+
+/// the petals' main color, or black for the mixed bouquet
+@export("lily_color") pub fn lily_color(ix: u32) -> u32 {
+    if ix.to_u64() >= VARIETIES.len() { 0 } else { ink(VARIETIES[ix.to_u64()].body) }
+}

@@ -18,14 +18,12 @@ export default function RecentList({
   icon,
   label,
   items,
-  external = false,
   moreHref,
   moreLabel,
 }: {
   icon: ReactNode;
   label: string;
   items: RecentItem[];
-  external?: boolean;
   moreHref: string;
   moreLabel: string;
 }) {
@@ -49,7 +47,7 @@ export default function RecentList({
           <Link
             key={item.id}
             href={item.href}
-            {...(external ? { target: "_blank", rel: "noreferrer" } : {})}
+            {...(item.href.startsWith("http") ? { target: "_blank", rel: "noreferrer" } : {})}
             onMouseEnter={({ currentTarget: row }) =>
               setHighlight({
                 top: row.offsetTop,

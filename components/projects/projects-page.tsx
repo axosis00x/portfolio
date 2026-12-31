@@ -3,6 +3,7 @@
 import { useRef } from "react";
 import { ArrowUpRight } from "lucide-react";
 import Image from "next/image";
+import Link from "next/link";
 import { FiGithub as Github } from "react-icons/fi";
 import Hammer from "./hammer";
 import RollingText from "@/components/shared/rolling-text";
@@ -55,14 +56,15 @@ export default function ProjectsPage() {
             <div className="flex flex-col">
               <h2 className="text-lg font-bold leading-snug text-black dark:text-[#e4e4e4]">
                 {/* the link covers the whole row; source sits above it */}
-                <a
+                <Link
                   href={project.link}
-                  target="_blank"
-                  rel="noreferrer"
+                  {...(project.link.startsWith("http")
+                    ? { target: "_blank", rel: "noreferrer" }
+                    : {})}
                   className="underline-offset-4 decoration-(--accent-brand) group-hover:underline after:absolute after:inset-0"
                 >
                   {project.title}
-                </a>
+                </Link>
               </h2>
               <p className="mt-2 text-sm leading-relaxed text-gray-600 dark:text-gray-400">
                 {project.description}
