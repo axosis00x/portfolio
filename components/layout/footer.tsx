@@ -1,4 +1,5 @@
 import { FiGithub, FiInstagram, FiLinkedin, FiMail } from "react-icons/fi";
+import { EMAIL, GITHUB_URL, INSTAGRAM_URL, LINKEDIN_URL } from "@/data/links";
 
 const Footer = () => {
   const currentYear = new Date().getFullYear();
@@ -11,7 +12,7 @@ const Footer = () => {
       <div className="flex flex-col sm:flex-row-reverse items-center justify-between gap-4 py-8 mt-8 border-t border-gray-200 dark:border-[#323437]">
         <div className="flex gap-6 items-center">
           <a
-            href="https://github.com/axosis00x"
+            href={GITHUB_URL}
             target="_blank"
             rel="noopener noreferrer"
             aria-label="GitHub"
@@ -20,7 +21,7 @@ const Footer = () => {
             <FiGithub size={20} />
           </a>
           <a
-            href="https://instagram.com/axosis00x"
+            href={INSTAGRAM_URL}
             target="_blank"
             rel="noopener noreferrer"
             aria-label="Instagram"
@@ -29,7 +30,7 @@ const Footer = () => {
             <FiInstagram size={20} />
           </a>
           <a
-            href="https://www.linkedin.com/in/subash-lama-tamang/"
+            href={LINKEDIN_URL}
             target="_blank"
             rel="noopener noreferrer"
             aria-label="LinkedIn"
@@ -38,7 +39,7 @@ const Footer = () => {
             <FiLinkedin size={20} />
           </a>
           <a
-            href="mailto:hi@subashlamatamang.com.np"
+            href={`mailto:${EMAIL}`}
             aria-label="Email"
             className={iconClass}
           >

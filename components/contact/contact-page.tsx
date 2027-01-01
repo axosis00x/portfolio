@@ -16,6 +16,7 @@ import PaperPlane, {
   type PaperPlaneHandle,
 } from "./paper-plane";
 import RollingText from "@/components/shared/rolling-text";
+import { GITHUB_URL, INSTAGRAM_URL, LINKEDIN_URL } from "@/data/links";
 
 const Contact = () => {
   const [formState, setFormState] = useState({
@@ -30,18 +31,25 @@ const Contact = () => {
   const [errorMessage, setErrorMessage] = useState("");
   const submissionIdRef = useRef<string | null>(null);
   const planeRef = useRef<PaperPlaneHandle>(null);
-  const [flight, setFlight] = useState<{ last: number; best: number } | null>(
-    null,
-  );
+  const resetTimer = useRef<ReturnType<typeof setTimeout>>(undefined);
+
+  const finish = (next: "success" | "error", message = "") => {
+    setStatus(next);
+    setErrorMessage(message);
+    resetTimer.current = setTimeout(
+      () => setStatus("idle"),
+      next === "success" ? 3000 : 4000,
+    );
+  };
 
   const handleSubmit = async (e: React.ChangeEvent) => {
     e.preventDefault();
+    // a reset left over from the last try would re-enable the button mid-send
+    clearTimeout(resetTimer.current);
     setErrorMessage("");
 
     if (formState.message.trim().length < 10) {
-      setStatus("error");
-      setErrorMessage("Message must be at least 10 characters.");
-      setTimeout(() => setStatus("idle"), 4000);
+      finish("error", "Message must be at least 10 characters.");
       return;
     }
 
@@ -59,42 +67,38 @@ const Contact = () => {
       });
 
       if (response.ok) {
-        setStatus("success");
+        finish("success");
         planeRef.current?.launch();
         setFormState({ name: "", email: "", message: "", website: "" });
         submissionIdRef.current = null;
-        setTimeout(() => setStatus("idle"), 3000);
       } else {
         const data = await response.json().catch(() => null);
-        setStatus("error");
-        setErrorMessage(data?.error || "Error sending message.");
-        setTimeout(() => setStatus("idle"), 4000);
+        finish("error", data?.error || "Error sending message.");
       }
     } catch {
-      setStatus("error");
-      setErrorMessage(
+      finish(
+        "error",
         "Unable to send your message right now. Please try again.",
       );
-      setTimeout(() => setStatus("idle"), 4000);
     }
   };
 
   const SOCIALS = [
     {
       icon: Github,
-      href: "https://github.com/axosis00x",
+      href: GITHUB_URL,
       label: "GitHub",
       handle: "@axosis00x",
     },
     {
       icon: Instagram,
-      href: "https://instagram.com/axosis00x",
+      href: INSTAGRAM_URL,
       label: "Instagram",
       handle: "@axosis00x",
     },
     {
       icon: Linkedin,
-      href: "https://www.linkedin.com/in/subash-lama-tamang/",
+      href: LINKEDIN_URL,
       label: "LinkedIn",
       handle: "in/subash-lama-tamang",
     },
@@ -156,12 +160,6 @@ const Contact = () => {
           >
             <PaperPlane
               ref={planeRef}
-              onLand={(last) =>
-                setFlight((current) => ({
-                  last,
-                  best: Math.max(last, current?.best ?? 0),
-                }))
-              }
               className="absolute -top-6 right-5 -z-10"
             />
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -213,13 +211,6 @@ const Contact = () => {
             />
 
             <div className="relative flex flex-col items-end gap-2">
-              {flight && status !== "error" && (
-                <p className="absolute top-1 left-0 text-xs leading-relaxed text-gray-500">
-                  Flew {flight.last.toLocaleString()}px
-                  <br />
-                  Best {flight.best.toLocaleString()}px
-                </p>
-              )}
               <button
                 type="submit"
                 disabled={status === "sending" || status === "success"}
@@ -256,7 +247,7 @@ const Contact = () => {
               {status === "error" && (
                 <span className="text-xs text-red-500 flex items-center gap-1">
                   <AlertCircle size={14} />{" "}
-                  {errorMessage || "Error sending message."}
+                  {errorMessage}
                 </span>
               )}
             </div>

@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { Clock, MapPin } from "lucide-react";
-import Avatar from "./avatar";
+import Avatar from "@/components/shared/avatar";
 
 export default function Profile() {
   const [time, setTime] = useState<string>("");

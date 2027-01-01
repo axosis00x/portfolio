@@ -1,3 +1,4 @@
+import { GITHUB_URL, INSTAGRAM_URL, LINKEDIN_URL } from "@/data/links";
 import JsonLd from "@/components/shared/json-ld";
 import HomePage from "@/components/home/home-page";
 import { SITE_NAME, SITE_URL, pageMetadata } from "@/lib/seo";
@@ -27,9 +28,9 @@ export default function Page() {
             "Frontend Development",
           ],
           sameAs: [
-            "https://github.com/axosis00x",
-            "https://linkedin.com/in/subash-lama-tamang",
-            "https://instagram.com/axosis00x",
+            GITHUB_URL,
+            LINKEDIN_URL,
+            INSTAGRAM_URL,
             "https://facebook.com/axosis00x",
           ],
         }}

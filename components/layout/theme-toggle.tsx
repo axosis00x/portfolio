@@ -1,34 +1,16 @@
 "use client";
 
-import { useState, useEffect } from "react";
-import { flushSync } from "react-dom";
 import { Moon, Sun } from "lucide-react";
 
 const Theme = () => {
-  const [theme, setTheme] = useState<"light" | "dark">("light");
-  const [mounted, setMounted] = useState(false);
-
-  useEffect(() => {
-    setMounted(true);
-    const isDark = document.documentElement.classList.contains("dark");
-    setTheme(isDark ? "dark" : "light");
-  }, []);
-
-  const applyTheme = (nextTheme: "light" | "dark") => {
-    setTheme(nextTheme);
-
-    const root = document.documentElement;
-    if (nextTheme === "dark") {
-      root.classList.add("dark");
-      localStorage.setItem("theme", "dark");
-    } else {
-      root.classList.remove("dark");
-      localStorage.setItem("theme", "light");
-    }
+  const applyTheme = (theme: "light" | "dark") => {
+    document.documentElement.classList.toggle("dark", theme === "dark");
+    localStorage.setItem("theme", theme);
   };
 
   const toggleTheme = (e: React.MouseEvent<HTMLButtonElement>) => {
-    const nextTheme = theme === "dark" ? "light" : "dark";
+    const root = document.documentElement;
+    const nextTheme = root.classList.contains("dark") ? "light" : "dark";
     const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
     if (!document.startViewTransition || reduceMotion) {
@@ -45,15 +27,12 @@ const Theme = () => {
     );
 
     // the reveal runs in css; starting it from js after `ready` flashes a full frame
-    const root = document.documentElement;
     root.style.setProperty("--reveal-x", `${x}px`);
     root.style.setProperty("--reveal-y", `${y}px`);
     root.style.setProperty("--reveal-r", `${radius}px`);
     root.classList.add("theme-transitioning");
 
-    const transition = document.startViewTransition(() => {
-      flushSync(() => applyTheme(nextTheme));
-    });
+    const transition = document.startViewTransition(() => applyTheme(nextTheme));
 
     transition.finished.finally(() => {
       root.classList.remove("theme-transitioning");
@@ -68,9 +47,9 @@ const Theme = () => {
       onClick={toggleTheme}
       className="p-2 text-gray-800 dark:text-[#e4e4e4] transition-colors duration-200 cursor-pointer"
       aria-label="Toggle Theme"
-      suppressHydrationWarning
     >
-      {mounted && theme === "dark" ? <Sun size={20} /> : <Moon size={20} />}
+      <Sun size={20} className="hidden dark:block" />
+      <Moon size={20} className="dark:hidden" />
     </button>
   );
 };

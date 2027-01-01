@@ -11,7 +11,7 @@ export default function PrintButton() {
       title="Print or save as PDF"
       className="cursor-pointer p-2 text-gray-800 dark:text-[#e4e4e4]"
     >
-      <Printer size={20} />
+      <Printer size={18} />
     </button>
   );
 }

@@ -39,11 +39,9 @@ const PlaneArt = () => (
 
 export default function PaperPlane({
   ref,
-  onLand,
   className = "",
 }: {
   ref?: Ref<PaperPlaneHandle>;
-  onLand: (pixels: number) => void;
   className?: string;
 }) {
   const homeRef = useRef<HTMLButtonElement>(null);
@@ -72,7 +70,6 @@ export default function PaperPlane({
     let angle = Math.atan2(vy, vx);
     // lift pushes towards the plane's back, whichever way it was thrown
     const side = vx < 0 ? 1 : -1;
-    let travelled = 0;
     let flown = 0;
     let previous = performance.now();
 
@@ -86,7 +83,6 @@ export default function PaperPlane({
         ((GRAVITY * Math.cos(angle)) / speed + side * LIFT * speed) * dt;
       x += Math.cos(angle) * speed * dt;
       y += Math.sin(angle) * speed * dt;
-      travelled += speed * dt;
 
       const width = document.documentElement.clientWidth;
       if (x > width + WIDTH) x = -WIDTH;
@@ -95,7 +91,6 @@ export default function PaperPlane({
 
       if (y > window.innerHeight + WIDTH || flown > MAX_FLIGHT_SECONDS) {
         setAway(false);
-        onLand(Math.round(travelled));
         return;
       }
       frameRef.current = requestAnimationFrame(step);
