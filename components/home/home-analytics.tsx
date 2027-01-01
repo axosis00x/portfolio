@@ -50,7 +50,7 @@ export default function HomeAnalytics() {
   }, []);
 
   return (
-    <section className="flex w-full flex-col gap-4">
+    <section className="flex w-full flex-1 flex-col gap-4">
       <div className="flex items-center justify-between">
         <SectionLabel icon={<Eye size={12} />}>Site Activity</SectionLabel>
         <button
@@ -58,7 +58,7 @@ export default function HomeAnalytics() {
           onClick={() => void refresh()}
           disabled={refreshing}
           aria-label="Refresh site activity"
-          className="rounded-md p-1.5 text-gray-500 transition-colors hover:bg-gray-100 hover:text-black disabled:opacity-50 dark:text-gray-400 dark:hover:bg-[#1e1e1e] dark:hover:text-white"
+          className="-my-1 rounded-md p-1.5 text-gray-500 transition-colors hover:bg-gray-100 hover:text-black disabled:opacity-50 dark:text-gray-400 dark:hover:bg-[#1e1e1e] dark:hover:text-white"
         >
           <RefreshCw size={14} className={refreshing ? "animate-spin" : ""} />
         </button>
@@ -69,7 +69,7 @@ export default function HomeAnalytics() {
           Couldn&apos;t load site activity.
         </p>
       ) : (
-        <div className="grid grid-cols-2 gap-3 sm:gap-4">
+        <div className="grid flex-1 grid-cols-2 gap-3 sm:grid-cols-1">
           <Metric
             label="Visits"
             value={analytics?.visits}
@@ -92,7 +92,7 @@ function Metric({
   value: number | undefined;
 }) {
   return (
-    <div className="min-w-0 rounded-lg border border-gray-300 bg-white p-2 shadow-[3px_3px_0_0_rgba(0,0,0,0.06)] dark:border-[#3a3a3c] dark:bg-[#0a0a0a] dark:shadow-[3px_3px_0_0_rgba(255,255,255,0.04)]">
+    <div className="flex min-w-0 flex-col justify-center rounded-lg border border-gray-300 bg-white p-2 sm:px-4 shadow-[3px_3px_0_0_rgba(0,0,0,0.06)] dark:border-[#3a3a3c] dark:bg-[#0a0a0a] dark:shadow-[3px_3px_0_0_rgba(255,255,255,0.04)]">
       <div className="mb-1 text-[11px] text-gray-500 dark:text-gray-400">
         <span className="truncate">{label}</span>
       </div>

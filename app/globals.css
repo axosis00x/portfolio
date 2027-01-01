@@ -316,3 +316,18 @@ html.theme-transitioning::view-transition-new(root) {
 .theme-transitioning * {
     transition: none !important;
 }
+
+/* home page cv receipt. the shadow sits outside because the mask would cut it */
+.receipt {
+    filter: drop-shadow(0 1px 3px rgb(0 0 0 / 0.35));
+    touch-action: none;
+    /* swiping up still scrolls the page */
+    touch-action: pan-down;
+}
+.receipt-paper {
+    background: #fbfbfb;
+    mask:
+        linear-gradient(#000 0 0) top / 100% calc(100% - 5px) no-repeat,
+        conic-gradient(from 135deg at top, #0000, #000 1deg 89deg, #0000 90deg)
+            bottom / 10px 5px repeat-x;
+}

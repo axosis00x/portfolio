@@ -1,12 +1,13 @@
 "use client";
 
 import { useRef } from "react";
-import { FileText, FolderGit2, Layers, Network, Sparkles } from "lucide-react";
+import { FileText, FolderGit2, Layers, Network, ReceiptText, Sparkles } from "lucide-react";
 import { SiGithub } from "react-icons/si";
 import SectionLabel from "@/components/shared/section-label";
 import { BLOG_POSTS } from "@/data/blogData";
 import { PROJECTS } from "@/data/projectData";
 import { useHomeMotion } from "@/lib/motion";
+import CvReceipt from "./cv-receipt";
 import GithubContributions from "./github-contributions";
 import Graph from "./graph";
 import HomeAnalytics from "./home-analytics";
@@ -24,7 +25,7 @@ export default function HomePage() {
   useHomeMotion(pageRef);
 
   return (
-    <div ref={pageRef} className="max-w-2xl mx-auto py-8 sm:py-12">
+    <div ref={pageRef} className="max-w-2xl mx-auto pt-8 pb-6 sm:pt-12 sm:pb-8">
       <section className="w-full flex flex-col pt-4 sm:pt-6 lg:min-h-[calc(100vh-160px)]">
         <Profile />
         <div className="mt-16 sm:mt-24">
@@ -34,7 +35,7 @@ export default function HomePage() {
 
       <section
         id="more"
-        className="w-full scroll-mt-6 flex flex-col gap-6 mt-14 sm:mt-20 lg:mt-6"
+        className="w-full scroll-mt-6 flex flex-col gap-5 mt-14 sm:mt-20 lg:mt-6"
       >
         <div data-reveal className="flex flex-col gap-4">
           <SectionLabel icon={<Sparkles size={12} />}>Brief</SectionLabel>
@@ -71,8 +72,18 @@ export default function HomePage() {
           </div>
         </div>
 
-        <div data-reveal>
-          <HomeAnalytics />
+        {/* above what follows, so a pulled receipt hangs over it */}
+        <div className="relative z-10 grid grid-cols-1 gap-5 sm:grid-cols-2 sm:gap-4">
+          <div data-reveal className="relative z-10 flex flex-col gap-4">
+            <SectionLabel icon={<ReceiptText size={12} />}>My CV</SectionLabel>
+            <div className={`${CARD} flex flex-1 flex-col sm:py-4`}>
+              <CvReceipt />
+            </div>
+          </div>
+
+          <div data-reveal className="flex flex-col">
+            <HomeAnalytics />
+          </div>
         </div>
 
         <div data-reveal className="flex flex-col gap-4">
@@ -81,7 +92,7 @@ export default function HomePage() {
         </div>
       </section>
 
-      <section className="w-full mt-14 flex flex-col gap-6 sm:gap-8 md:gap-10">
+      <section className="w-full mt-10 flex flex-col gap-6 sm:gap-8">
         <RecentList
           icon={<FolderGit2 size={12} />}
           label="Selected Projects"

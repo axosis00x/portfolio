@@ -98,7 +98,7 @@ const buildGraph = () => {
     name,
     kind,
     path,
-    radius: 2.5 + Math.sqrt(neighbours.get(id)?.size ?? 0) * 1.3,
+    radius: 3.6 + Math.sqrt(neighbours.get(id)?.size ?? 0) * 1.8,
     glow: 1,
   });
   const nodes: GraphNode[] = [
@@ -136,7 +136,7 @@ const Graph = () => {
 
   const { data, neighbours } = useMemo(() => buildGraph(), []);
   const colors = isDark ? PALETTE.dark : PALETTE.light;
-  const height = width < 480 ? 300 : 380;
+  const height = width < 480 ? 260 : 320;
 
   useEffect(() => {
     const updateTheme = () =>
@@ -174,12 +174,15 @@ const Graph = () => {
     const graph = graphRef.current;
     if (!hasSize || !graph) return;
     graph.d3Force("charge")?.strength(-130);
-    graph.d3Force("link")?.distance(34);
+    // pages always show their name, so they need more room
+    graph
+      .d3Force("link")
+      ?.distance((link: GraphLink) => (link.sourceId === "about" ? 62 : 34));
     graph.d3ReheatSimulation();
   }, [hasSize]);
 
   const fitGraph = (duration = 350) =>
-    graphRef.current?.zoomToFit(duration, width < 480 ? 30 : 44);
+    graphRef.current?.zoomToFit(duration, width < 480 ? 26 : 36);
 
   const zoomBy = (factor: number) => {
     const graph = graphRef.current;

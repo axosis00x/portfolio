@@ -36,7 +36,7 @@ export default function RecentList({
         onMouseLeave={() =>
           setHighlight((current) => ({ ...current, opacity: 0 }))
         }
-        className="relative grid grid-cols-1 gap-2"
+        className="relative grid grid-cols-1 gap-1"
       >
         <div
           className="absolute z-0 rounded-lg bg-white shadow-sm transition-all delay-32 duration-300 ease-in-out dark:bg-[#1e1e1e] dark:shadow-none"

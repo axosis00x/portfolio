@@ -7,7 +7,7 @@ const Graph = dynamic(() => import("./graph-client"), {
   loading: () => (
     <div
       aria-label="Loading navigation map"
-      className="h-[260px] w-full animate-pulse rounded-lg border border-gray-300 bg-white dark:border-[#3a3a3c] dark:bg-[#0a0a0a]"
+      className="h-[260px] sm:h-[320px] w-full animate-pulse rounded-lg border border-gray-300 bg-white dark:border-[#3a3a3c] dark:bg-[#0a0a0a]"
     />
   ),
 });
