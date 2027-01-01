@@ -52,10 +52,10 @@ export const PROJECTS: Project[] = [
     description:
       "A minimal portfolio for my architect brother. He designs buildings, so the bar was high.",
     tech: ["React", "Typescript", "Minimal"],
-    link: "https://sajan-lama.vercel.app",
+    link: "https://sajanlama.com",
     github: "https://github.com/axosis00x",
     sourceDisabled: true,
-    image: "/projects/architectfolio.png",
+    image: "/projects/architectfolio.webp",
     stars: 1,
   },
 ];
