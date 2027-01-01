@@ -1,7 +1,14 @@
 @import "tailwindcss";
 @plugin "@tailwindcss/typography";
 
-@custom-variant dark (&:where(.dark, .dark *));
+/* paper is always light */
+@custom-variant dark {
+    @media not print {
+        &:where(.dark, .dark *) {
+            @slot;
+        }
+    }
+}
 
 @theme {
     --font-sans: var(--font-openmono);
@@ -30,6 +37,17 @@
     --accent-brand: #ae81ff;
     --selection-bg: #b2ceee;
     --selection-text: #080808;
+}
+
+@media print {
+    :root,
+    .dark {
+        --bg-primary: #ffffff;
+        --text-primary: #1a1a1a;
+    }
+}
+@page {
+    margin: 14mm 16mm;
 }
 
 body {

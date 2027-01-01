@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 
 export const SITE_URL = "https://subashlamatamang.com.np";
+export const CV_URL = "https://cv.subashlamatamang.com.np";
 export const SITE_NAME = "Subash Lama Tamang";
 
 interface PageSeo {

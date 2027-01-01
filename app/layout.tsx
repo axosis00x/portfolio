@@ -3,8 +3,6 @@ import type { ReactNode } from "react";
 import { Chakra_Petch, Tiny5 } from "next/font/google";
 import localFont from "next/font/local";
 import { SITE_URL } from "@/lib/seo";
-import SiteShell from "@/components/layout/site-shell";
-import { IntroLoader } from "@/components/layout/intro-loader";
 import "./globals.css";
 
 const pixel = Tiny5({
@@ -79,8 +77,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
         <script dangerouslySetInnerHTML={{ __html: themeScript }} />
       </head>
       <body className="min-h-full flex flex-col">
-        <IntroLoader />
-        <SiteShell>{children}</SiteShell>
+        {children}
       </body>
     </html>
   );

@@ -1,4 +1,5 @@
 import type { NextConfig } from "next";
+import { CV_URL, SITE_URL } from "./lib/seo";
 
 const isDev = process.env.NODE_ENV === "development";
 
@@ -28,6 +29,8 @@ const securityHeaders = [
   },
 ];
 
+const onCvHost = [{ type: "host" as const, value: new URL(CV_URL).host }];
+
 const nextConfig: NextConfig = {
   poweredByHeader: false,
   async headers() {
@@ -44,8 +47,29 @@ const nextConfig: NextConfig = {
     }));
     return [{ source: "/:path*", headers: securityHeaders }, ...images];
   },
+  // the cv subdomain is this same project, showing /cv as its home page
+  async rewrites() {
+    return {
+      beforeFiles: [{ source: "/", has: onCvHost, destination: "/cv" }],
+      afterFiles: [],
+      fallback: [],
+    };
+  },
   async redirects() {
     return [
+      {
+        source: "/cv",
+        has: [{ type: "host", value: "(?:.+\\.)?subashlamatamang\\.com\\.np" }],
+        destination: CV_URL,
+        permanent: false,
+      },
+      // any other page on the subdomain belongs to the main site. files have a dot
+      {
+        source: "/:path((?!_next|api|opengraph-image)[^.]+)",
+        has: onCvHost,
+        destination: `${SITE_URL}/:path`,
+        permanent: false,
+      },
       {
         source: "/install",
         destination:
